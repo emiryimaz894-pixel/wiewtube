@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViewTube</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f0f;--surface:#212121;--surface2:#272727;--border:#3f3f3f;
+  --text:#f1f1f1;--muted:#aaaaaa;--accent:#ff0000;--accent-hover:#cc0000;
+  --blue:#3ea6ff;--radius:8px;
+}
+body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:'Roboto',sans-serif}
+input,textarea{font-family:'Roboto',sans-serif}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#606060;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#909090}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+
+/* ── AUTH SCREEN ── */
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:40px 36px;width:min(400px,92vw)}
+.auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:28px}
+.auth-logo-icon{color:var(--accent);font-size:32px}
+.auth-logo-text{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.auth-title{font-size:20px;font-weight:500;margin-bottom:6px;text-align:center}
+.auth-sub{font-size:14px;color:var(--muted);text-align:center;margin-bottom:24px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.auth-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.form-group{margin-bottom:16px}
+.form-label{font-size:13px;font-weight:500;margin-bottom:6px;display:block;color:var(--muted)}
+.form-input{width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;transition:border-color .15s}
+.form-input:focus{border-color:var(--blue)}
+.form-input::placeholder{color:#666}
+.auth-btn{width:100%;padding:12px;background:var(--blue);color:#000;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s;margin-top:4px}
+.auth-btn:hover{opacity:.88}
+.auth-divider{text-align:center;color:var(--muted);font-size:13px;margin:16px 0;position:relative}
+.auth-divider::before,.auth-divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.auth-divider::before{left:0}.auth-divider::after{right:0}
+.auth-google-btn{width:100%;padding:11px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.auth-google-btn:hover{background:#333}
+.auth-switch{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
+.auth-switch span{color:var(--blue);cursor:pointer;font-weight:500}
+.auth-switch span:hover{text-decoration:underline}
+
+/* ── MAIN APP ── */
+.app{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{height:56px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:16px;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.hamburger-btn{width:40px;height:40px;border-radius:50%;background:none;border:none;color:var(--text);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+.hamburger-btn:hover{background:rgba(255,255,255,.1)}
+.logo{display:flex;align-items:center;gap:4px;cursor:pointer;transition:opacity .15s;text-decoration:none}
+.logo:hover{opacity:.8}
+.logo-icon{color:var(--accent);font-size:24px}
+.logo-text{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.topbar-search{flex:1;max-width:600px;margin:0 auto;display:flex}
+.search-input-wrap{flex:1;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:24px 0 0 24px;overflow:hidden}
+.search-input-wrap input{flex:1;padding:9px 16px;background:none;border:none;outline:none;color:var(--text);font-size:15px}
+.search-input-wrap input::placeholder{color:#666}
+.search-btn{width:64px;height:40px;background:var(--surface);border:1px solid var(--border);border-left:none;border-radius:0 24px 24px 0;color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.search-btn:hover{background:#383838}
+.topbar-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.topbar-icon-btn{width:40px;height:40px;border-radius:50%;background:none;border:none;color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;position:relative}
+.topbar-icon-btn:hover{background:rgba(255,255,255,.1)}
+.notif-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--accent);border-radius:50%;border:2px solid var(--bg)}
+.user-avatar-btn{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);border:none;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.upload-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:none;border:1px solid var(--border);border-radius:20px;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.upload-btn:hover{background:rgba(255,255,255,.1)}
+
+/* ── BODY LAYOUT ── */
+.app-body{display:flex;flex:1}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;flex-shrink:0;background:var(--bg);padding:12px 0;overflow-y:auto;position:sticky;top:56px;height:calc(100vh - 56px);transition:width .2s}
+.sidebar.collapsed{width:72px}
+.sidebar-section{margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.sidebar-section:last-child{border-bottom:none}
+.sidebar-section-title{padding:8px 24px 4px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sidebar.collapsed .sidebar-section-title{display:none}
+.nav-item{display:flex;align-items:center;gap:20px;padding:10px 24px;cursor:pointer;border-radius:10px;margin:0 8px;transition:background .1s;font-size:14px;font-weight:400;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:rgba(255,255,255,.1)}
+.nav-item.active{background:rgba(255,255,255,.12);font-weight:500}
+.sidebar.collapsed .nav-item{justify-content:center;padding:10px;gap:0}
+.sidebar.collapsed .nav-item span:last-child{display:none}
+.nav-icon{font-size:20px;flex-shrink:0;width:24px;text-align:center}
+.sub-channel{display:flex;align-items:center;gap:12px;padding:8px 24px;cursor:pointer;border-radius:10px;margin:0 8px;transition:background .1s;font-size:14px}
+.sub-channel:hover{background:rgba(255,255,255,.1)}
+.sidebar.collapsed .sub-channel{justify-content:center;padding:8px}
+.sidebar.collapsed .sub-channel .sub-info{display:none}
+.sub-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#ee5a24);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.sub-info{flex:1;min-width:0}
+.sub-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-live{font-size:10px;color:var(--accent);font-weight:700}
+.sub-notif{width:8px;height:8px;background:var(--blue);border-radius:50%;flex-shrink:0}
+
+/* ── MAIN CONTENT ── */
+.main{flex:1;padding:24px;overflow-x:hidden;min-width:0}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:6px 16px;background:var(--surface);border-radius:20px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;border:none;color:var(--text)}
+.chip:hover{background:#383838}
+.chip.active{background:var(--text);color:#000}
+
+/* ── VIDEO GRID ── */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.video-card{cursor:pointer;border-radius:var(--radius);overflow:visible}
+.video-card:hover .thumb-wrap{border-radius:0}
+.thumb-wrap{aspect-ratio:16/9;background:var(--surface);border-radius:var(--radius);overflow:hidden;position:relative;transition:border-radius .15s}
+.thumb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;transition:transform .2s}
+.video-card:hover .thumb{transform:scale(1.04)}
+.thumb-duration{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.85);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px}
+.thumb-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:rgba(255,255,255,.2)}
+.thumb-progress-fill{height:100%;background:var(--accent)}
+.thumb-hover-btns{position:absolute;top:8px;right:8px;display:none;gap:4px}
+.video-card:hover .thumb-hover-btns{display:flex}
+.thumb-hover-btn{width:32px;height:32px;background:rgba(0,0,0,.75);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;border:none;color:#fff;cursor:pointer}
+.video-meta{display:flex;gap:10px;padding:10px 2px 4px}
+.video-channel-avatar{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;margin-top:2px;cursor:pointer}
+.video-info{flex:1;min-width:0}
+.video-title{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.video-channel{font-size:13px;color:var(--muted);margin-bottom:2px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.verified{font-size:12px;color:var(--muted)}
+.video-stats{font-size:12px;color:var(--muted)}
+
+/* ── WATCH PAGE ── */
+.watch-layout{display:flex;gap:24px;padding:20px 24px}
+.watch-main{flex:1;min-width:0}
+.video-player{background:#000;border-radius:var(--radius);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;margin-bottom:12px}
+.player-emoji{font-size:100px;opacity:.8;transition:opacity .2s}
+.player-emoji.playing{animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.7}50%{opacity:.9}}
+.player-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 40%)}
+.player-controls{position:absolute;bottom:0;left:0;right:0;padding:12px 16px}
+.player-progress-bar{width:100%;height:4px;background:rgba(255,255,255,.3);border-radius:2px;margin-bottom:10px;cursor:pointer;position:relative}
+.player-progress-fill{height:100%;background:var(--accent);border-radius:2px;width:42%;position:relative}
+.player-progress-fill::after{content:'';position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:12px;height:12px;background:#fff;border-radius:50%;display:none}
+.player-progress-bar:hover .player-progress-fill::after{display:block}
+.player-bottom{display:flex;align-items:center;gap:12px}
+.player-btn{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;transition:opacity .15s;padding:2px}
+.player-btn:hover{opacity:.8}
+.player-time{font-size:13px;color:#fff;font-feature-settings:'tnum'}
+.player-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.player-vol-wrap{display:flex;align-items:center;gap:6px}
+.player-vol{width:72px;accent-color:#fff;height:3px;cursor:pointer}
+.player-quality{font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.5);padding:2px 6px;border-radius:4px;color:#fff}
+.watch-title{font-size:18px;font-weight:600;line-height:1.3;margin-bottom:12px}
+.watch-actions-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.watch-channel-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.watch-ch-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0}
+.watch-ch-info{flex:1}
+.watch-ch-name{font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px}
+.watch-ch-subs{font-size:12px;color:var(--muted)}
+.subscribe-btn{padding:8px 18px;background:var(--text);color:#000;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s;white-space:nowrap}
+.subscribe-btn.subscribed{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.subscribe-btn:hover{opacity:.85}
+.action-btn-group{display:flex;background:var(--surface2);border-radius:20px;overflow:hidden}
+.action-btn{padding:8px 14px;background:none;border:none;color:var(--text);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s}
+.action-btn:hover{background:#383838}
+.action-btn-divider{width:1px;background:var(--border);margin:6px 0}
+.watch-desc{background:var(--surface2);border-radius:var(--radius);padding:12px;margin-bottom:16px;cursor:pointer}
+.watch-desc-top{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.watch-desc-stats{font-size:13px;font-weight:700}
+.watch-desc-date{font-size:13px;color:var(--muted)}
+.watch-desc-text{font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)}
+.comments-section{margin-top:8px}
+.comments-header{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.comments-count{font-size:16px;font-weight:500}
+.comment-sort{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
+.comment-input-row{display:flex;gap:12px;margin-bottom:20px}
+.comment-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.comment-input{flex:1;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:14px;padding:8px 0;outline:none}
+.comment-input::placeholder{color:#666}
+.comment-submit-row{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.comment-cancel-btn{padding:8px 14px;background:none;border:none;color:var(--text);font-size:13px;font-weight:700;border-radius:20px;cursor:pointer}
+.comment-cancel-btn:hover{background:rgba(255,255,255,.1)}
+.comment-post-btn{padding:8px 14px;background:var(--blue);color:#000;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer}
+.comment{display:flex;gap:12px;margin-bottom:16px}
+.comment-body{flex:1}
+.comment-author{font-size:13px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.comment-time{font-size:12px;color:var(--muted);font-weight:400}
+.comment-text{font-size:14px;line-height:1.5;color:rgba(255,255,255,.85)}
+.comment-actions{display:flex;gap:8px;margin-top:6px;align-items:center}
+.comment-action-btn{background:none;border:none;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:20px;transition:background .15s}
+.comment-action-btn:hover{background:rgba(255,255,255,.1)}
+.watch-sidebar{width:380px;flex-shrink:0}
+.up-next-title{font-size:14px;font-weight:700;margin-bottom:12px}
+.related-video{display:flex;gap:8px;margin-bottom:8px;cursor:pointer;border-radius:var(--radius);padding:4px;transition:background .15s}
+.related-video:hover{background:rgba(255,255,255,.05)}
+.related-thumb{width:168px;aspect-ratio:16/9;background:var(--surface);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative;overflow:hidden}
+.related-duration{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.85);color:#fff;font-size:11px;font-weight:700;padding:1px 4px;border-radius:3px}
+.related-info{flex:1;min-width:0;padding:2px 0}
+.related-title{font-size:13px;font-weight:500;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+.related-channel{font-size:12px;color:var(--muted)}
+.related-stats{font-size:12px;color:var(--muted)}
+
+/* ── CHANNEL PAGE ── */
+.channel-banner{height:180px;background:linear-gradient(135deg,#1a3a5a,#2d5a8a);border-radius:var(--radius);margin-bottom:0;display:flex;align-items:center;justify-content:center;font-size:60px;position:relative;overflow:hidden}
+.channel-header{padding:16px 24px;display:flex;align-items:flex-end;gap:20px;margin-bottom:16px}
+.channel-avatar-big{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;color:#fff;flex-shrink:0;margin-top:-40px;border:4px solid var(--bg)}
+.channel-info{flex:1}
+.channel-name{font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.channel-handle{font-size:14px;color:var(--muted)}
+.channel-stats-row{font-size:13px;color:var(--muted);margin-top:4px}
+.channel-tabs{display:flex;border-bottom:1px solid var(--border);margin:0 24px 20px;padding:0}
+.channel-tab{padding:12px 18px;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.channel-tab.active{color:var(--text);border-bottom-color:var(--text)}
+.channel-tab:hover{color:var(--text)}
+
+/* ── LIKED/HISTORY/SAVED ── */
+.playlist-layout{display:flex;gap:0;min-height:calc(100vh - 56px)}
+.playlist-sidebar{width:400px;flex-shrink:0;background:linear-gradient(180deg,#1a1a2e,#16213e);padding:24px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.playlist-header-icon{font-size:48px;margin-bottom:12px}
+.playlist-header-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.playlist-header-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.playlist-play-btn{padding:10px 24px;background:#fff;color:#000;border:none;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:8px;transition:background .15s}
+.playlist-play-btn:hover{background:#ddd}
+.playlist-shuffle-btn{padding:10px 24px;background:rgba(255,255,255,.1);color:#fff;border:none;border-radius:20px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px}
+.playlist-videos{flex:1;padding:24px;overflow-y:auto}
+.playlist-item{display:flex;gap:12px;padding:8px;border-radius:var(--radius);cursor:pointer;transition:background .15s;align-items:center}
+.playlist-item:hover{background:rgba(255,255,255,.05)}
+.playlist-num{width:24px;text-align:center;font-size:13px;color:var(--muted);flex-shrink:0}
+.playlist-thumb{width:120px;aspect-ratio:16/9;background:var(--surface);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative;overflow:hidden}
+.playlist-dur{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,.85);color:#fff;font-size:10px;font-weight:700;padding:1px 4px;border-radius:2px}
+.playlist-info{flex:1;min-width:0}
+.playlist-title{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.playlist-channel{font-size:12px;color:var(--muted)}
+.playlist-remove{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px;border-radius:50%;transition:background .15s;flex-shrink:0}
+.playlist-remove:hover{background:rgba(255,255,255,.1);color:var(--text)}
+
+/* ── SECTION TITLE ── */
+.section-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:18px;font-weight:600}
+.see-all-btn{font-size:14px;font-weight:500;color:var(--blue);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:4px}
+.see-all-btn:hover{background:rgba(62,166,255,.1)}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 20px}
+.empty-icon{font-size:64px;margin-bottom:16px}
+.empty-title{font-size:18px;font-weight:500;margin-bottom:8px}
+.empty-sub{font-size:14px;color:var(--muted);max-width:360px;margin:0 auto 20px;line-height:1.5}
+
+/* ── USER MENU ── */
+.user-menu{position:fixed;top:56px;right:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:240px;z-index:500;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none}
+.user-menu.open{display:block}
+.user-menu-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.user-menu-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.user-menu-name{font-size:14px;font-weight:500}
+.user-menu-email{font-size:12px;color:var(--muted)}
+.user-menu-item{padding:10px 16px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .1s}
+.user-menu-item:hover{background:rgba(255,255,255,.07)}
+.user-menu-item-icon{font-size:18px;width:24px;text-align:center}
+.user-menu-divider{height:1px;background:var(--border);margin:4px 0}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:#333;color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;animation:toastIn .25s ease;min-width:200px;text-align:center;display:flex;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+@keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.toast-undo{font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;pointer-events:all}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border-radius:var(--radius);width:min(460px,92vw);overflow:hidden}
+.modal-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:500}
+.modal-close-btn{width:32px;height:32px;border-radius:50%;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.modal-close-btn:hover{background:rgba(255,255,255,.1)}
+.modal-body{padding:16px 18px}
+
+@media(max-width:900px){
+  .watch-sidebar{display:none}
+  .watch-layout{padding:12px}
+  .sidebar{width:72px}
+  .sidebar.collapsed{width:0;overflow:hidden}
+}
+@media(max-width:600px){
+  .video-grid{grid-template-columns:1fr}
+  .topbar-search{display:none}
+  .playlist-sidebar{width:100%;position:static;height:auto}
+  .playlist-layout{flex-direction:column}
+}
+
+/* ─── SETTINGS ─── */
+.snav{padding:10px 20px;font-size:14px;font-weight:400;color:#aaa;cursor:pointer;border-left:3px solid transparent;transition:all .15s;display:flex;align-items:center;gap:10px}
+.snav:hover{background:rgba(255,255,255,.06);color:#f1f1f1}
+.snav.active{color:#f1f1f1;background:rgba(255,255,255,.08);border-left-color:#3ea6ff}
+.sc{display:none}.sc.active{display:block}
+.sh{font-size:16px;font-weight:600;margin-bottom:12px}
+.scard{background:#212121;border:1px solid #3f3f3f;border-radius:8px;padding:16px;margin-bottom:8px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #3f3f3f;gap:12px;flex-wrap:wrap}
+.srow:last-of-type{border-bottom:none}
+.slbl{font-size:14px;font-weight:500;flex-shrink:0}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sr.st{border-top:1px solid #3f3f3f;margin-top:12px;padding-top:12px}
+.si{font-size:14px;font-weight:500}
+.sd{font-size:12px;color:#aaa;margin-top:2px}
+.sf{background:#272727!important;border-color:#3f3f3f!important}
+.stog{width:42px;height:22px;background:rgba(255,255,255,.15);border-radius:11px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.stog.on{background:#3ea6ff}
+.stog::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.stog.on::after{left:22px}
+.sbtn{padding:9px 22px;background:#3ea6ff;border:none;border-radius:20px;color:#000;font-size:13px;font-weight:700;cursor:pointer;margin-top:12px}
+.sbtn:hover{opacity:.88}
+.sbtn-outline{padding:8px 16px;background:rgba(255,255,255,.06);border:1px solid #3f3f3f;border-radius:20px;color:#f1f1f1;font-size:13px;cursor:pointer}
+.sbtn-outline:hover{background:rgba(255,255,255,.12)}
+.sbtn-sm{padding:6px 14px;background:#3ea6ff;border:none;border-radius:20px;color:#000;font-size:12px;font-weight:600;cursor:pointer}
+.sbtn-sm.connected{background:rgba(255,255,255,.08);color:#aaa;border:1px solid #3f3f3f}
+.col-dot{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.col-dot:hover{transform:scale(1.1)}
+.col-dot.active{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.3)}
+
+/* ─── MOBILE ─── */
+.mob-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:56px;background:#0f0f0f;border-top:1px solid #3f3f3f;z-index:200;justify-content:space-around;align-items:center}
+.mob-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;cursor:pointer;font-size:10px;color:#aaa;background:none;border:none;transition:color .15s}
+.mob-btn.active,.mob-btn:hover{color:#f1f1f1}
+.mob-btn span:first-child{font-size:22px}
+.mob-search-wrap{display:none;position:fixed;top:56px;left:0;right:0;background:#0f0f0f;border-bottom:1px solid #3f3f3f;padding:10px;z-index:150}
+.mob-search-wrap.open{display:flex;gap:8px}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .watch-sidebar{display:none!important}
+  .watch-layout{padding:0!important;flex-direction:column!important}
+  .watch-main{padding:0!important}
+  .video-player{border-radius:0!important}
+  .main{padding:10px!important}
+  .topbar-search{display:none!important}
+  .upload-btn{display:none!important}
+  .mob-nav{display:flex!important}
+  .app-body{padding-bottom:56px}
+  .video-grid{grid-template-columns:1fr!important}
+  .playlist-layout{flex-direction:column!important}
+  .playlist-sidebar{width:100%!important;height:auto!important;position:static!important}
+  #page-settings > div{flex-direction:column!important}
+  #page-settings > div > div:first-child{width:100%!important;border-right:none!important;border-bottom:1px solid #3f3f3f!important;display:flex!important;flex-wrap:wrap!important;gap:4px!important;padding:8px!important}
+  .snav{padding:7px 12px!important;border-left:none!important;border-radius:20px!important;font-size:12px!important}
+  .snav.active{background:#3ea6ff!important;color:#000!important}
+  .mob-srch-btn{display:flex!important}
+  .topbar .topbar-icon-btn:not(.mob-srch-btn){display:none!important}
+  .logo-text{display:none}
+}
+@media(max-width:480px){
+  .watch-actions-row{gap:4px!important}
+  .action-btn{padding:6px 8px!important;font-size:12px!important}
+  .comment-input-row{gap:8px!important}
+}
+
+.shorts-filter-btn{padding:6px 14px;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.shorts-filter-btn:hover{background:rgba(255,255,255,.14);color:var(--text)}
+.shorts-filter-btn.active{background:var(--text);color:#000;border-color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div class="screen active" id="screen-app">
+  <div class="app">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()" title="Menüyü Aç/Kapat">☰</button>
+        <div onclick="goHome()" title="Ana Sayfa" style="cursor:pointer;display:flex;align-items:center;gap:10px;transition:opacity .15s" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">
+          <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCABQADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDXkVQzL2b5h/WmEc/hyafd8DP905/DvUQftmsLXR0J2ZI4GABz8p/Olz8wqDzPmXPrj9KQS8Lj0FOCJkx00n76Iem4/pj+tOFwsasSazrq4RZA3mDhT055zVF7w4IjHB7tzW6Xcyb7Gl5pZQxIG7LEn3/+tioG8qVizSvxwNtRWVlf6i48iBivTe3Cj8f8K6GHwoPLBmvDv77F4/WrurWI5He5BO+Rg1nBnVmPYHG49KZc6phm8qMZHduapmWW4cAB5GboqjP6VmqdtynUvsXXuFTLGTdjnjp+dYcmqXd/M0Gmxb1HBcnC1c1HTL3dBayr5Zn+YgnJCjufSo1aSyUR2hthGD90g5P41FSfLpE1ow53eWxVaw1kEs727f7IJFN0nW003UxDrOnqyk/fyTtHrjoa3Z7pYoFkKFi3RQetc9rxhvrPz4lZJYTko4wce3rWNOcnub1acIr3dz1iGVHjQx4KMPl29CPb2qbcW5wh9zXMeD7s3Ph633Ekp+7P07D8q3t7d0Zj3wTge3FbpmDV9TnrTwyMB72XjusXI/P/AAretra2tEC20UcYxzt6/jnrTlOQSApwfvDg/QD1rK8TaumlaNLKzDzmBSKMjncR1/DrXQ1Y4YybdjBnu/7Ve9uQTsMzRIRwdoArKt9DgFwHDsMdtxArZ8L28Z8KLvZX3Ozbl7f/AF6zr94opDC5VsHg56Ht+NcE+Zy0PUoKDjbqiTULeSaONrdwpjBAGP6VRiF1JYXkN7ArEQsVkXgdPTrV+wUFGZZS5blsnPPrVu8mS30e8LhdxiKqT2J4/rTgrOw6usbtjvh8xOkSKDg7xg56cV10ZBQYIA7fLnNcb4CI/smfg7FkGe+cD0rqSI25kZAfQNtxVN6szgvdQzVdTttLsmurtlKjhcdSfQD1rynxHrk2tXizSZSJBtijznaO59ya3fHt29xqSQYAjhUAAcbmPPP6VxkoJkII5ziuqbu7HBSSSud58Or1X06809uZFJnQf3lIwfyIH50+7uFnwksS5Tjd3ArH+H7iLxLErNgyRMo+vFelXmhWFxucxmN25JQ9/pWEo6msK0acveONs4khcsvJI61Q8V3ipZraL9+Uhj7KP/r/AMq2PEDw6Hak20Zmn6KZOg/DvXAPPPeXE09zIZJWHLH/ADwKEW6nNsdz4BwNJnZgSpnwoB5zgV0/2lYuJTh2+Y7k3H86868O6vJpwRD+8g3EmPOME9we1djZ6np93AJTdAPnDiUgMD6cispxadzopzTVjN17SHlu7iUrjBLDjtn/APVXGzWhWSVyB+75Ir2CeJZFxIgwOFYA4Y1yusacq3AlS1/dPjLAcq2OhHpXbyvmPHVa0TgrG5e2vobiMkNG2fwr2PSdXW+tFDMPOxyPX3rzDU9Ja3laeBMwE8gdU/8ArfyrX8L3LrbXqS5eS3TEa5wTnjBPtRUpst1IThct+MLlJ3NvGoO0He3X/wDVXFvEbSJt64c4z9D2rcsBLJNKJMyuQZcjpnHQ/wCFZeoRkbQ4GWBXP8qyceXQunLsZ8MzL06YxWvF5c0au6kHGDz1rJht5HlSNFJZzgY713GneHNlmn2oqZDyQGIx7dKPaRgtTf2cqj90/9k=" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.3);flex-shrink:0" alt="Ana Sayfa">
+          <div style="font-size:16px;font-weight:700;letter-spacing:-.3px">ViewTube</div>
+        </div>
+      </div>
+      <div class="topbar-search">
+        <div class="search-input-wrap">
+          <input type="text" placeholder="Ara" id="searchInput" onkeydown="if(event.key==='Enter')doSearch();if(event.key==='Escape'){this.value='';this.blur();}">
+        </div>
+        <button class="search-btn" onclick="doSearch()">🔍</button>
+      </div>
+      <div class="topbar-right">
+        <button class="upload-btn" onclick="openUploadModal()">
+          <span>📤</span> Yükle
+        </button>
+        <button class="topbar-icon-btn mob-srch-btn" style="display:none" onclick="toggleMobSearch()">🔍</button>
+        <button class="topbar-icon-btn" onclick="showToast('Bildirimler','🔔')">
+          🔔
+          <div class="notif-badge"></div>
+        </button>
+        <button class="user-avatar-btn" id="userAvatarBtn" onclick="toggleUserMenu()">K</button>
+      </div>
+    </div>
+
+    <div class="app-body">
+
+      <!-- SIDEBAR -->
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+          <div class="nav-item active" id="nav-home" onclick="goHome()">
+            <span class="nav-icon">🏠</span><span>Ana Sayfa</span>
+          </div>
+          <div class="nav-item" id="nav-shorts" onclick="goPage('shorts')">
+            <span class="nav-icon">📱</span><span>Shorts</span>
+          </div>
+          <div class="nav-item" id="nav-subscriptions" onclick="goPage('subscriptions')">
+            <span class="nav-icon">📺</span><span>Abonelikler</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="nav-item" id="nav-liked" onclick="goPage('liked')">
+            <span class="nav-icon">👍</span><span>Beğenilen Videolar</span>
+          </div>
+          <div class="nav-item" id="nav-history" onclick="goPage('history')">
+            <span class="nav-icon">🕐</span><span>Geçmiş</span>
+          </div>
+          <div class="nav-item" id="nav-saved" onclick="goPage('saved')">
+            <span class="nav-icon">🔖</span><span>Kaydedilenler</span>
+          </div>
+          <div class="nav-item" id="nav-my-channel" onclick="goPage('my-channel')">
+            <span class="nav-icon">🎬</span><span>Kanalım</span>
+          </div>
+        </div>
+        <div class="sidebar-section" id="subscriptions-sidebar">
+          <div class="sidebar-section-title">Abonelikler</div>
+          <div id="sub-list"></div>
+          <div class="nav-item" style="color:var(--muted);font-size:13px" onclick="goPage('subscriptions')">
+            <span class="nav-icon">▾</span><span>Tümünü göster</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="nav-item" onclick="showToast('Trend videolar','🔥')">
+            <span class="nav-icon">🔥</span><span>Trendler</span>
+          </div>
+          <div class="nav-item" onclick="showToast('Müzik bölümü açıldı','🎵')">
+            <span class="nav-icon">🎵</span><span>Müzik</span>
+          </div>
+          <div class="nav-item" onclick="showToast('Oyun bölümü açıldı','🎮')">
+            <span class="nav-icon">🎮</span><span>Oyun</span>
+          </div>
+          <div class="nav-item" onclick="showToast('Haberler açıldı','📰')">
+            <span class="nav-icon">📰</span><span>Haberler</span>
+          </div>
+          <div class="nav-item" onclick="showToast('Spor bölümü açıldı','⚽')">
+            <span class="nav-icon">⚽</span><span>Spor</span>
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="nav-item" id="nav-settings" onclick="goPage('settings')">
+            <span class="nav-icon">⚙️</span><span>Ayarlar</span>
+          </div>
+          <div class="nav-item" onclick="showToast('Yardım merkezi açıldı','❓')">
+            <span class="nav-icon">❓</span><span>Yardım</span>
+          </div>
+          <div class="nav-item" onclick="doLogout2()">
+            <span class="nav-icon">🚪</span><span>Çıkış Yap</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGES -->
+      <div class="main" id="main-content">
+
+        <!-- HOME -->
+        <div id="page-home">
+          <div class="chips" id="homeChips"></div>
+          <div class="video-grid" id="homeGrid"></div>
+        </div>
+
+        <!-- WATCH -->
+        <div id="page-watch" style="display:none;padding:0;margin:-24px">
+          <div class="watch-layout">
+            <div class="watch-main">
+              <div class="video-player" id="videoPlayer" onclick="togglePlayerPlay()">
+                <div class="player-emoji" id="playerEmoji">🎬</div>
+                <div class="player-overlay"></div>
+                <div class="player-controls" onclick="event.stopPropagation()">
+                  <div class="player-progress-bar" onclick="seekPlayer(event)">
+                    <div class="player-progress-fill" id="playerFill"></div>
+                  </div>
+                  <div class="player-bottom">
+                    <button class="player-btn" id="playPauseBtn" onclick="togglePlayerPlay()">⏸</button>
+                    <button class="player-btn">⏮</button>
+                    <button class="player-btn">⏭</button>
+                    <div class="player-vol-wrap">
+                      <button class="player-btn" onclick="toggleMute()">🔊</button>
+                      <input type="range" class="player-vol" min="0" max="100" value="80">
+                    </div>
+                    <span class="player-time" id="playerTime">4:12 / 10:24</span>
+                    <div class="player-right">
+                      <button class="player-btn" onclick="showToast('Altyazı açıldı','💬')">💬</button>
+                      <span class="player-quality">HD</span>
+                      <button class="player-btn" onclick="toggleFullscreen()">⛶</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="watch-title" id="watchTitle"></div>
+              <div class="watch-actions-row" id="watchActionsRow"></div>
+              <div class="watch-channel-row" id="watchChannelRow"></div>
+              <div class="watch-desc" id="watchDesc" onclick="expandDesc(this)"></div>
+              <div class="comments-section">
+                <div class="comments-header">
+                  <div class="comments-count" id="commentsCount"></div>
+                  <div class="comment-sort">⇅ Sırala</div>
+                </div>
+                <div class="comment-input-row">
+                  <div class="comment-avatar" id="commentAvatar">K</div>
+                  <div style="flex:1">
+                    <input class="comment-input" placeholder="Yorum ekle..." id="commentInput" onkeydown="if(event.key==='Enter')postComment()">
+                    <div class="comment-submit-row" id="commentBtns" style="display:none">
+                      <button class="comment-cancel-btn" onclick="cancelComment()">İptal</button>
+                      <button class="comment-post-btn" onclick="postComment()">Yorum Yap</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="commentsList"></div>
+              </div>
+            </div>
+            <div class="watch-sidebar">
+              <div class="up-next-title">Sıradaki</div>
+              <div id="relatedVideos"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIKED VIDEOS -->
+        <div id="page-liked" style="display:none;padding:0;margin:-24px">
+          <div class="playlist-layout">
+            <div class="playlist-sidebar" style="background:linear-gradient(180deg,#1a2a1a,#0d1a0d)">
+              <div class="playlist-header-icon">👍</div>
+              <div class="playlist-header-title">Beğenilen Videolar</div>
+              <div class="playlist-header-sub" id="liked-count-sub">0 video</div>
+              <button class="playlist-play-btn" onclick="showToast('Tüm beğenilen videolar oynatılıyor','▶')">▶ Tümünü Oynat</button>
+              <button class="playlist-shuffle-btn" onclick="showToast('Karışık oynatma başladı','🔀')">🔀 Karıştır</button>
+            </div>
+            <div class="playlist-videos">
+              <div id="liked-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div id="page-history" style="display:none;padding:0;margin:-24px">
+          <div class="playlist-layout">
+            <div class="playlist-sidebar" style="background:linear-gradient(180deg,#1a1a2e,#0d0d1a)">
+              <div class="playlist-header-icon">🕐</div>
+              <div class="playlist-header-title">İzleme Geçmişi</div>
+              <div class="playlist-header-sub" id="history-count-sub">0 video</div>
+              <button class="playlist-play-btn" onclick="showToast('Geçmiş temizlendi','🗑️')">🗑️ Geçmişi Temizle</button>
+            </div>
+            <div class="playlist-videos">
+              <div id="history-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SAVED -->
+        <div id="page-saved" style="display:none;padding:0;margin:-24px">
+          <div class="playlist-layout">
+            <div class="playlist-sidebar" style="background:linear-gradient(180deg,#2a1a1a,#1a0d0d)">
+              <div class="playlist-header-icon">🔖</div>
+              <div class="playlist-header-title">Kaydedilen Videolar</div>
+              <div class="playlist-header-sub" id="saved-count-sub">0 video</div>
+              <button class="playlist-play-btn" onclick="showToast('Kaydedilenler oynatılıyor','▶')">▶ Tümünü Oynat</button>
+            </div>
+            <div class="playlist-videos">
+              <div id="saved-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBSCRIPTIONS -->
+        <div id="page-subscriptions" style="display:none">
+          <div class="section-title-row">
+            <div class="section-title">📺 Abone Olunan Kanallar</div>
+          </div>
+          <div id="subs-grid" class="video-grid"></div>
+        </div>
+
+        <!-- MY CHANNEL -->
+        <div id="page-my-channel" style="display:none;margin:-24px">
+          <div class="channel-banner">🎬</div>
+          <div class="channel-header">
+            <div class="channel-avatar-big" id="myChAvatar" style="background:linear-gradient(135deg,#3ea6ff,#1a7fd4)">K</div>
+            <div class="channel-info">
+              <div class="channel-name" id="myChName">Kullanıcı Adı <span style="font-size:16px">✓</span></div>
+              <div class="channel-handle" id="myChHandle">@kullanici</div>
+              <div class="channel-stats-row" id="myChStats">0 abone · 0 video</div>
+            </div>
+            <button class="subscribe-btn" onclick="showToast('Kanalını özelleştir','✏️')">Kanalı Özelleştir</button>
+          </div>
+          <div class="channel-tabs" style="margin:0 0 20px">
+            <div class="channel-tab active" id="chtab-home" onclick="switchChannelTab('home',this)">Ana Sayfa</div>
+            <div class="channel-tab" id="chtab-videos" onclick="switchChannelTab('videos',this)">Videolar</div>
+            <div class="channel-tab" id="chtab-community" onclick="switchChannelTab('community',this)">Topluluk</div>
+          </div>
+          <!-- Channel: Home -->
+          <div id="ch-home" style="padding:0 24px 24px">
+            <div class="video-grid" id="my-channel-grid"></div>
+          </div>
+          <!-- Channel: Videos -->
+          <div id="ch-videos" style="display:none;padding:0 24px 24px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+              <div style="font-size:16px;font-weight:600">Tüm Videolar</div>
+              <select class="form-input" style="width:auto;padding:6px 14px;font-size:13px" onchange="sortChannelVideos(this.value)">
+                <option value="new">En Yeni</option>
+                <option value="popular">En Popüler</option>
+                <option value="old">En Eski</option>
+              </select>
+            </div>
+            <div class="video-grid" id="ch-videos-grid"></div>
+          </div>
+          <!-- Channel: Community -->
+          <div id="ch-community" style="display:none;padding:0 24px 24px;max-width:680px">
+            <div style="margin-bottom:16px">
+              <div style="display:flex;gap:12px;margin-bottom:16px">
+                <div id="comm-avatar" style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0">M</div>
+                <div style="flex:1">
+                  <textarea id="comm-input" class="form-input" rows="2" placeholder="Toplulukla bir şey paylaş..." style="width:100%;resize:none;background:#272727;border-color:#3f3f3f"></textarea>
+                  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+                    <button onclick="postCommunity()" style="padding:8px 18px;background:#3ea6ff;border:none;border-radius:20px;color:#000;font-size:13px;font-weight:700;cursor:pointer">Paylaş</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="community-posts"></div>
+          </div>
+        </div>
+
+
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings" style="display:none">
+          <div style="display:flex;min-height:calc(100vh - 56px);flex-wrap:wrap">
+            <div style="width:220px;flex-shrink:0;border-right:1px solid #3f3f3f;padding:16px 0;background:#0f0f0f;min-width:180px">
+              <div style="padding:8px 20px 16px;font-size:18px;font-weight:600">Ayarlar</div>
+              <div class="snav active" id="snav-account" onclick="switchStab('account',this)">👤 Hesap</div>
+              <div class="snav" id="snav-appearance" onclick="switchStab('appearance',this)">🎨 Görünüm</div>
+              <div class="snav" id="snav-notifications" onclick="switchStab('notifications',this)">🔔 Bildirimler</div>
+              <div class="snav" id="snav-privacy" onclick="switchStab('privacy',this)">🔒 Gizlilik</div>
+              <div class="snav" id="snav-playback" onclick="switchStab('playback',this)">▶ Oynatma</div>
+              <div class="snav" id="snav-language" onclick="switchStab('language',this)">🌐 Dil & Bölge</div>
+              <div class="snav" id="snav-connected" onclick="switchStab('connected',this)">🔗 Bağlı Uygulamalar</div>
+              <div class="snav" id="snav-billing" onclick="switchStab('billing',this)">💳 Üyelik</div>
+              <div class="snav" id="snav-about" onclick="switchStab('about',this)">ℹ️ Hakkında</div>
+            </div>
+            <div style="flex:1;padding:24px;overflow-y:auto;max-width:700px">
+
+              <div class="sc active" id="sc-account">
+                <div class="sh">Hesap Bilgileri</div>
+                <div class="scard">
+                  <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+                    <div id="s-av" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;flex-shrink:0">K</div>
+                    <div style="flex:1">
+                      <div id="s-name" style="font-size:18px;font-weight:600">Kullanıcı</div>
+                      <div id="s-email" style="font-size:13px;color:#aaa;margin-top:2px">-</div>
+                      <div id="s-handle" style="font-size:13px;color:#3ea6ff;margin-top:2px">@-</div>
+                    </div>
+                  </div>
+                  <div class="srow"><span class="slbl">Ad Soyad</span><input class="form-input sf" id="sf-name" style="max-width:260px" placeholder="Ad Soyad"></div>
+                  <div class="srow"><span class="slbl">Kullanıcı Adı</span><input class="form-input sf" id="sf-user" style="max-width:260px" placeholder="@kullanici"></div>
+                  <div class="srow"><span class="slbl">E-posta</span><input class="form-input sf" id="sf-email" style="max-width:260px" type="email" placeholder="email@örnek.com"></div>
+                  <div class="srow"><span class="slbl">Biyografi</span><textarea class="form-input sf" rows="3" style="max-width:260px;resize:vertical" placeholder="Kendinizden bahsedin..."></textarea></div>
+                  <button class="sbtn" onclick="saveSettings()">Kaydet</button>
+                </div>
+                <div class="sh" style="margin-top:20px">Şifre Değiştir</div>
+                <div class="scard">
+                  <div class="srow"><span class="slbl">Mevcut Şifre</span><input class="form-input sf" type="password" style="max-width:260px" placeholder="••••••••"></div>
+                  <div class="srow"><span class="slbl">Yeni Şifre</span><input class="form-input sf" type="password" style="max-width:260px" placeholder="••••••••"></div>
+                  <div class="srow"><span class="slbl">Tekrar</span><input class="form-input sf" type="password" style="max-width:260px" placeholder="••••••••"></div>
+                  <button class="sbtn" onclick="showToast('Şifre güncellendi ✓','🔒')">Şifreyi Güncelle</button>
+                </div>
+                <div class="sh" style="margin-top:20px">Güvenlik</div>
+                <div class="scard">
+                  <div class="sr"><div><div class="si">İki Adımlı Doğrulama</div><div class="sd">Hesabınızı ekstra güvenli hale getirin</div></div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr" style="margin-top:12px;border-top:1px solid #3f3f3f;padding-top:12px"><div class="si" style="color:#ff4444">Hesabı Sil</div><button style="padding:6px 14px;background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.3);color:#ff4444;border-radius:20px;font-size:13px;cursor:pointer" onclick="showToast('Hesap silme için onay gerekli','⚠️')">Sil</button></div>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-appearance">
+                <div class="sh">Tema</div>
+                <div class="scard">
+                  <div class="sr"><div><div class="si">Koyu Tema</div><div class="sd">Göz yormayan koyu arka plan</div></div><div class="stog on" id="dark-toggle" onclick="toggleDark(this)"></div></div>
+                  <div class="sr" style="margin-top:12px;border-top:1px solid #3f3f3f;padding-top:12px"><div><div class="si">Sistem Temasını Kullan</div><div class="sd">Cihazın temasına göre otomatik</div></div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div class="sh" style="margin-top:20px">Yazı Boyutu</div>
+                <div class="scard">
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <span style="font-size:12px;color:#aaa">A</span>
+                    <input type="range" min="12" max="20" value="14" style="flex:1;accent-color:#3ea6ff" oninput="document.body.style.fontSize=this.value+'px'">
+                    <span style="font-size:20px;color:#aaa">A</span>
+                  </div>
+                </div>
+                <div class="sh" style="margin-top:20px">Renk Vurgusu</div>
+                <div class="scard">
+                  <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <div class="col-dot active" style="background:#ff0000" onclick="setAccent('#ff0000',this)"></div>
+                    <div class="col-dot" style="background:#3ea6ff" onclick="setAccent('#3ea6ff',this)"></div>
+                    <div class="col-dot" style="background:#22c55e" onclick="setAccent('#22c55e',this)"></div>
+                    <div class="col-dot" style="background:#f59e0b" onclick="setAccent('#f59e0b',this)"></div>
+                    <div class="col-dot" style="background:#a855f7" onclick="setAccent('#a855f7',this)"></div>
+                    <div class="col-dot" style="background:#ec4899" onclick="setAccent('#ec4899',this)"></div>
+                  </div>
+                </div>
+                <div class="sh" style="margin-top:20px">Düzen</div>
+                <div class="scard">
+                  <div class="sr"><div class="si">Compact Sidebar</div><div class="stog" onclick="toggleSidebar();this.classList.toggle('on')"></div></div>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-notifications">
+                <div class="sh">Bildirim Tercihleri</div>
+                <div class="scard">
+                  <div class="sr"><div><div class="si">Tüm Bildirimler</div><div class="sd">Tüm bildirim türlerini etkinleştir</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Yeni Video</div><div class="sd">Abone kanallar yükleme yaptığında</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Yorum Yanıtları</div><div class="sd">Yorumlarına cevap geldiğinde</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Beğeniler</div><div class="sd">Videolarını beğendiklerinde</div></div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Canlı Yayınlar</div><div class="sd">Kanallar canlı yayına başladığında</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Sistem Mesajları</div><div class="sd">Önemli hesap bildirimleri</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div class="sh" style="margin-top:20px">E-posta Bildirimleri</div>
+                <div class="scard">
+                  <div class="sr"><div class="si">Haftalık Özet</div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div class="si">Promosyonlar</div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-privacy">
+                <div class="sh">Gizlilik</div>
+                <div class="scard">
+                  <div class="sr"><div><div class="si">İzleme Geçmişini Kaydet</div><div class="sd">İzlediğin videoları kaydet</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Arama Geçmişini Kaydet</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Abonelikleri Gizle</div><div class="sd">Başkaları abone listeni göremez</div></div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Beğenileri Gizle</div><div class="sd">Beğendiğin videoları gizle</div></div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Kişiselleştirilmiş İçerik</div><div class="sd">Verilerine göre içerik öner</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                  <button class="sbtn-outline" onclick="watchHistory=[];showToast('Geçmiş temizlendi','🗑️')">🗑️ Geçmişi Temizle</button>
+                  <button class="sbtn-outline" onclick="showToast('Veri indiriliyor...','💾')">💾 Verilerimi İndir</button>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-playback">
+                <div class="sh">Video Oynatma</div>
+                <div class="scard">
+                  <div class="sr"><div><div class="si">Otomatik Oynatma</div><div class="sd">Video bitince sonrakini başlat</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div class="si">Varsayılan Kalite</div><select class="form-input" style="width:auto;padding:6px 12px"><option>Otomatik</option><option selected>1080p HD</option><option>720p</option><option>480p</option></select></div>
+                  <div class="sr st"><div class="si">Oynatma Hızı</div><select class="form-input" style="width:auto;padding:6px 12px"><option>0.5x</option><option>0.75x</option><option selected>1x</option><option>1.25x</option><option>1.5x</option><option>2x</option></select></div>
+                  <div class="sr st"><div><div class="si">Otomatik Altyazı</div><div class="sd">Varsa otomatik göster</div></div><div class="stog" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div><div class="si">Mini Player</div><div class="sd">Sayfadan çıkınca küçülsün</div></div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                  <div class="sr st"><div class="si">Ses Normalleştirme</div><div class="stog on" onclick="this.classList.toggle('on')"></div></div>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-language">
+                <div class="sh">Dil & Bölge</div>
+                <div class="scard">
+                  <div class="srow"><span class="slbl">Arayüz Dili</span><select class="form-input sf" style="max-width:200px"><option selected>Türkçe</option><option>English</option><option>Deutsch</option></select></div>
+                  <div class="srow"><span class="slbl">İçerik Dili</span><select class="form-input sf" style="max-width:200px"><option selected>Türkçe</option><option>İngilizce</option><option>Tümü</option></select></div>
+                  <div class="srow"><span class="slbl">Ülke</span><select class="form-input sf" style="max-width:200px"><option selected>Türkiye</option><option>ABD</option><option>Almanya</option><option>İngiltere</option></select></div>
+                  <div class="srow"><span class="slbl">Saat Dilimi</span><select class="form-input sf" style="max-width:200px"><option selected>UTC+3 (İstanbul)</option><option>UTC+0</option><option>UTC-5</option></select></div>
+                  <button class="sbtn" onclick="showToast('Dil ayarları kaydedildi ✓','🌐')">Kaydet</button>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-connected">
+                <div class="sh">Bağlı Uygulamalar</div>
+                <div class="scard">
+                  <div class="sr"><span style="font-size:24px">🌐</span><div style="flex:1;margin-left:12px"><div class="si">Google</div><div class="sd"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f0979f9f979c95b0979d91999cde939f9d">[email&#160;protected]</a></div></div><button class="sbtn-sm connected" onclick="showToast('Google bağlantısı kesildi','🌐')">Bağlantıyı Kes</button></div>
+                  <div class="sr st"><span style="font-size:24px">📘</span><div style="flex:1;margin-left:12px"><div class="si">Facebook</div></div><button class="sbtn-sm" onclick="showToast('Facebook bağlandı!','📘')">Bağla</button></div>
+                  <div class="sr st"><span style="font-size:24px">🐦</span><div style="flex:1;margin-left:12px"><div class="si">Twitter / X</div></div><button class="sbtn-sm" onclick="showToast('Twitter bağlandı!','🐦')">Bağla</button></div>
+                  <div class="sr st"><span style="font-size:24px">📸</span><div style="flex:1;margin-left:12px"><div class="si">Instagram</div></div><button class="sbtn-sm" onclick="showToast('Instagram bağlandı!','📸')">Bağla</button></div>
+                  <div class="sr st"><span style="font-size:24px">🎮</span><div style="flex:1;margin-left:12px"><div class="si">Discord</div></div><button class="sbtn-sm" onclick="showToast('Discord bağlandı!','🎮')">Bağla</button></div>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-billing">
+                <div class="sh">Üyelik Planı</div>
+                <div class="scard" style="background:linear-gradient(135deg,rgba(62,166,255,.08),transparent);border-color:rgba(62,166,255,.3)">
+                  <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+                    <span style="font-size:40px">⭐</span>
+                    <div>
+                      <div style="font-size:16px;font-weight:700;color:#3ea6ff">ViewTube Premium</div>
+                      <div style="font-size:12px;color:#aaa;margin-top:4px">✓ Reklamsız izle &nbsp;✓ Offline indir &nbsp;✓ Arka planda çal</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+                    <div style="flex:1;min-width:140px;background:rgba(255,255,255,.05);border:1px solid rgba(62,166,255,.3);border-radius:10px;padding:12px;text-align:center;cursor:pointer" onclick="selectPlan(this,'monthly')">
+                      <div style="font-size:13px;font-weight:700;color:#3ea6ff">Aylık</div>
+                      <div style="font-size:20px;font-weight:700;margin:6px 0">₺49.99</div>
+                      <div style="font-size:11px;color:#aaa">/ay</div>
+                    </div>
+                    <div class="plan-selected" style="flex:1;min-width:140px;background:rgba(62,166,255,.15);border:2px solid #3ea6ff;border-radius:10px;padding:12px;text-align:center;cursor:pointer;position:relative" onclick="selectPlan(this,'yearly')">
+                      <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#3ea6ff;color:#000;font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px">EN İYİ DEĞER</div>
+                      <div style="font-size:13px;font-weight:700;color:#3ea6ff">Yıllık</div>
+                      <div style="font-size:20px;font-weight:700;margin:6px 0">₺399.99</div>
+                      <div style="font-size:11px;color:#aaa">/yıl · %33 tasarruf</div>
+                    </div>
+                  </div>
+                  <button class="sbtn" style="width:100%;margin-top:12px" onclick="showToast('Premium üyeliğiniz başladı! ⭐','✅')">Ücretsiz Dene — 1 Ay</button>
+                </div>
+
+                <div class="sh" style="margin-top:24px">Ödeme Yöntemi</div>
+                <div class="scard" id="cards-container">
+                  <div id="no-card-msg" style="text-align:center;padding:16px 0;color:#aaa;font-size:14px">Kayıtlı ödeme kartı yok</div>
+                  <div id="saved-cards"></div>
+                  <button class="sbtn-outline" style="width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="toggleCardForm()">
+                    <span id="card-form-toggle-icon">+</span> Kart Ekle
+                  </button>
+                </div>
+
+                <div id="card-form" style="display:none">
+                  <div class="scard" style="border-color:rgba(62,166,255,.3);margin-top:8px">
+                    <div style="font-size:14px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px">💳 Yeni Kart Ekle</div>
+                    <div style="margin-bottom:12px">
+                      <div style="font-size:12px;color:#aaa;margin-bottom:5px;font-weight:500">Kart Üzerindeki Ad</div>
+                      <input class="form-input sf" id="card-name" placeholder="AD SOYAD" style="width:100%;text-transform:uppercase">
+                    </div>
+                    <div style="margin-bottom:12px">
+                      <div style="font-size:12px;color:#aaa;margin-bottom:5px;font-weight:500">Kart Numarası</div>
+                      <div style="position:relative">
+                        <input class="form-input sf" id="card-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCardNum(this)" style="width:100%;padding-right:50px">
+                        <span id="card-brand" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:20px">💳</span>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-bottom:16px">
+                      <div style="flex:1">
+                        <div style="font-size:12px;color:#aaa;margin-bottom:5px;font-weight:500">Son Kullanma</div>
+                        <input class="form-input sf" id="card-exp" placeholder="AA/YY" maxlength="5" oninput="formatExpiry(this)" style="width:100%">
+                      </div>
+                      <div style="flex:1">
+                        <div style="font-size:12px;color:#aaa;margin-bottom:5px;font-weight:500">CVV</div>
+                        <input class="form-input sf" id="card-cvv" placeholder="•••" maxlength="4" type="password" style="width:100%">
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:12px;color:#aaa">
+                      <span>🔒</span> 256-bit SSL şifreleme ile korunmaktadır
+                    </div>
+                    <div style="display:flex;gap:8px">
+                      <button class="sbtn" style="flex:1" onclick="saveCard()">Kartı Kaydet</button>
+                      <button class="sbtn-outline" onclick="toggleCardForm()">İptal</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sh" style="margin-top:24px">Fatura Geçmişi</div>
+                <div class="scard">
+                  <div style="text-align:center;padding:16px;color:#aaa;font-size:14px">Henüz fatura kaydı yok</div>
+                </div>
+              </div>
+
+              <div class="sc" id="sc-about">
+                <div style="text-align:center;padding:32px 0">
+                  <div style="font-size:56px;margin-bottom:12px;color:#ff0000">▶</div>
+                  <div style="font-size:24px;font-weight:700;margin-bottom:4px">ViewTube</div>
+                  <div style="font-size:13px;color:#aaa">Sürüm 4.2.1 · Web Uygulaması</div>
+                </div>
+                <div class="scard">
+                  <div class="sr" style="cursor:pointer" onclick="showToast('Gizlilik Politikası açıldı','🔒')"><div class="si">Gizlilik Politikası</div><span style="color:#666">›</span></div>
+                  <div class="sr st" style="cursor:pointer" onclick="showToast('Kullanım Koşulları açıldı','📄')"><div class="si">Kullanım Koşulları</div><span style="color:#666">›</span></div>
+                  <div class="sr st" style="cursor:pointer" onclick="showToast('Yardım merkezi açıldı','❓')"><div class="si">Yardım Merkezi</div><span style="color:#666">›</span></div>
+                  <div class="sr st" style="cursor:pointer" onclick="showToast('Geri bildirim alındı ✓','📩')"><div class="si">Geri Bildirim Gönder</div><span style="color:#666">›</span></div>
+                </div>
+                <div style="text-align:center;color:#555;font-size:12px;margin-top:20px">© 2025 ViewTube. Tüm hakları saklıdır.</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- SHORTS -->
+        <div id="page-shorts" style="display:none;margin:-24px;padding:0">
+          <div style="position:relative">
+            <!-- Shorts Header -->
+            <div style="position:sticky;top:56px;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between">
+              <div style="font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px">
+                <span style="font-size:22px">📱</span> Shorts
+              </div>
+              <div style="display:flex;gap:8px">
+                <button onclick="filterShorts('all',this)" class="shorts-filter-btn active">Tümü</button>
+                <button onclick="filterShorts('trending',this)" class="shorts-filter-btn">Trend</button>
+                <button onclick="filterShorts('new',this)" class="shorts-filter-btn">Yeni</button>
+              </div>
+            </div>
+            <!-- Shorts Grid -->
+            <div id="shorts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px;padding:2px"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USER MENU -->
+<div class="user-menu" id="userMenu">
+  <div class="user-menu-header">
+    <div class="user-menu-avatar" id="menuAvatar">K</div>
+    <div>
+      <div class="user-menu-name" id="menuName">Kullanıcı</div>
+      <div class="user-menu-email" id="menuEmail"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="49223c25252827202a20092c24282025672a2624">[email&#160;protected]</a></div>
+    </div>
+  </div>
+  <div class="user-menu-item" onclick="toggleUserMenu();setTimeout(()=>goPage('my-channel'),80)">
+    <span class="user-menu-item-icon">🎬</span> Kanalım
+  </div>
+  <div class="user-menu-item" onclick="toggleUserMenu();setTimeout(()=>goPage('liked'),80)">
+    <span class="user-menu-item-icon">👍</span> Beğenilen Videolar
+  </div>
+  <div class="user-menu-item" onclick="toggleUserMenu();setTimeout(()=>goPage('history'),80)">
+    <span class="user-menu-item-icon">🕐</span> Geçmiş
+  </div>
+  <div class="user-menu-item" onclick="toggleUserMenu();setTimeout(()=>goPage('saved'),80)">
+    <span class="user-menu-item-icon">🔖</span> Kaydedilenler
+  </div>
+  <div class="user-menu-divider"></div>
+  <div class="user-menu-item" onclick="toggleUserMenu();setTimeout(()=>goPage('settings'),80)">
+    <span class="user-menu-item-icon">⚙️</span> Ayarlar
+  </div>
+  <div class="user-menu-item" onclick="toggleUserMenu();doLogout2()">
+    <span class="user-menu-item-icon">🚪</span> Çıkış Yap
+  </div>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-overlay" id="uploadModal" onclick="if(event.target===this)closeModal('uploadModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Video Yükle</div>
+      <button class="modal-close-btn" onclick="closeModal('uploadModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="border:2px dashed var(--border);border-radius:var(--radius);padding:40px;text-align:center;margin-bottom:16px;cursor:pointer" onclick="showToast('Dosya seçici açıldı','📂')">
+        <div style="font-size:48px;margin-bottom:12px">📤</div>
+        <div style="font-size:16px;font-weight:500;margin-bottom:6px">Dosyaları buraya sürükleyin</div>
+        <div style="font-size:13px;color:var(--muted)">veya dosyaları seçmek için tıklayın</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Video Başlığı</label>
+        <input class="form-input" type="text" placeholder="Başlık girin...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Açıklama</label>
+        <textarea class="form-input" rows="3" placeholder="Video açıklaması..." style="resize:vertical"></textarea>
+      </div>
+      <button class="auth-btn" onclick="closeModal('uploadModal');showToast('Video yükleniyor...','📤')">Yükle</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ═══ DATA ═══════════════════════════════════════════════
+const channels = [
+  {id:1,name:'TechTürk',handle:'@techturk',avatar:'🖥️',color:'#3ea6ff',subs:'2.4M',verified:true},
+  {id:2,name:'Yemek Dünyası',handle:'@yemekdunyasi',avatar:'🍳',color:'#ff6b6b',subs:'1.8M',verified:true},
+  {id:3,name:'Doğa Belgeseli',handle:'@dogabelgesel',avatar:'🌿',color:'#22c55e',subs:'890K',verified:false},
+  {id:4,name:'Müzik Stüdyosu',handle:'@muzikstudyo',avatar:'🎵',color:'#a855f7',subs:'3.1M',verified:true},
+  {id:5,name:'Oyun Merkezi',handle:'@oyunmerkezi',avatar:'🎮',color:'#f59e0b',subs:'5.2M',verified:true},
+  {id:6,name:'Spor TV',handle:'@sportv',avatar:'⚽',color:'#ef4444',subs:'4.7M',verified:true},
+  {id:7,name:'Bilim Kanalı',handle:'@bilimkanal',avatar:'🔬',color:'#06b6d4',subs:'1.2M',verified:false},
+  {id:8,name:'Seyahat Günlüğü',handle:'@seyahatgun',avatar:'✈️',color:'#8b5cf6',subs:'760K',verified:false},
+];
+
+const videos = [
+  {id:1,title:'iPhone 16 Pro Kutu Açılımı — Türkiye\'nin İlk İncelemesi!',ch:1,emoji:'📱',thumb_color:'#1a3a5a',views:'2.4M',time:'3 gün önce',dur:'12:34',progress:45},
+  {id:2,title:'Evde Profesyonel Pizza Yapımı — Nefis Tarif!',ch:2,emoji:'🍕',thumb_color:'#3a1a1a',views:'891K',time:'1 hafta önce',dur:'18:22',progress:0},
+  {id:3,title:'Amazon Ormanlarında 30 Gün — Belgesel Film',ch:3,emoji:'🌴',thumb_color:'#1a3a1a',views:'5.2M',time:'2 hafta önce',dur:'45:18',progress:72},
+  {id:4,title:'Lofi Hip Hop Mix 2025 — Çalışma & Odaklanma Müziği',ch:4,emoji:'🎧',thumb_color:'#1a1a3a',views:'12M',time:'1 ay önce',dur:'3:24:10',progress:0},
+  {id:5,title:'GTA 6 İlk Bakış — Tüm Detaylar ve Gizli Sahneler',ch:5,emoji:'🎮',thumb_color:'#2a1a0a',views:'18M',time:'5 gün önce',dur:'24:56',progress:30},
+  {id:6,title:'Şampiyonlar Ligi Finali Maç Özeti ve Analizi',ch:6,emoji:'⚽',thumb_color:'#1a2a3a',views:'7.8M',time:'2 gün önce',dur:'15:42',progress:0},
+  {id:7,title:'Kara Delikler Hakkında Bilmediğiniz 10 Gerçek',ch:7,emoji:'🌌',thumb_color:'#0a0a2a',views:'3.4M',time:'4 gün önce',dur:'20:15',progress:0},
+  {id:8,title:'Bali\'de 7 Gün — En Güzel Yerler ve Yeme İçme Rehberi',ch:8,emoji:'🏝️',thumb_color:'#1a2a3a',views:'1.1M',time:'3 hafta önce',dur:'28:44',progress:60},
+  {id:9,title:'MacBook Pro M4 vs Windows Laptop — Hangisi Daha İyi?',ch:1,emoji:'💻',thumb_color:'#2a2a2a',views:'4.2M',time:'6 gün önce',dur:'16:30',progress:0},
+  {id:10,title:'Türk Mutfağının Sırları — Annemin Tarifleri',ch:2,emoji:'🥘',thumb_color:'#3a2a1a',views:'2.1M',time:'2 hafta önce',dur:'22:15',progress:0},
+  {id:11,title:'Savanada Aslan Avı — Vahşi Yaşam Belgeseli',ch:3,emoji:'🦁',thumb_color:'#2a2a1a',views:'8.9M',time:'1 ay önce',dur:'38:20',progress:0},
+  {id:12,title:'En İyi Türk Sanatçılar 2025 Albüm İncelemesi',ch:4,emoji:'🎤',thumb_color:'#1a1a2a',views:'980K',time:'1 hafta önce',dur:'11:45',progress:0},
+];
+
+const comments_data = [
+  {user:'Ahmet K.',avatar:'A',color:'#3ea6ff',text:'Çok güzel içerik, devam edin! 👏',likes:245,time:'2 gün önce'},
+  {user:'Zeynep M.',avatar:'Z',color:'#ff6b6b',text:'Bu videoyu izlerken o kadar çok şey öğrendim, teşekkürler!',likes:189,time:'3 gün önce'},
+  {user:'Burak S.',avatar:'B',color:'#22c55e',text:'Harika anlatım, beğendim ❤️',likes:134,time:'4 gün önce'},
+  {user:'Elif T.',avatar:'E',color:'#a855f7',text:'En iyi kanal bu!',likes:98,time:'5 gün önce'},
+  {user:'Can Y.',avatar:'C',color:'#f59e0b',text:'Abonelik kaldı 🔔 Hepsini izleyeceğim',likes:76,time:'1 hafta önce'},
+];
+
+const chips_data = ['Hepsi','Müzik','Oyun','Teknoloji','Spor','Yemek','Seyahat','Belgesel','Haberler','Komedi','Bilim','Film'];
+
+// ═══ STATE ══════════════════════════════════════════════
+let currentUser = null;
+let subscriptions = [];
+let likedVideos = [];
+let savedVideos = [];
+let watchHistory = [];
+let sidebarCollapsed = false;
+let isPlaying = true;
+let playerProgress = 42;
+let playerInterval = null;
+let currentVideo = null;
+
+// ═══ AUTH ════════════════════════════════════════════════
+function switchAuthTab(tab){
+  document.getElementById('login-tab').classList.toggle('active', tab==='login');
+  document.getElementById('register-tab').classList.toggle('active', tab==='register');
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+}
+
+function doLogin(){
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  if(!email||!pass){showToast('Tüm alanları doldurun','⚠️');return;}
+  if((email==='demo'||email==='demo@viewtube.com')&&(pass==='demo123'||pass==='demo')){
+    loginSuccess({name:'Demo Kullanıcı',username:'demouser',email:'demo@viewtube.com',initial:'D'});
+  } else {
+    loginSuccess({name:email.split('@')[0]||email,username:email.split('@')[0]||email,email:email,initial:(email[0]||'U').toUpperCase()});
+  }
+}
+
+function doGoogleLogin(){
+  loginSuccess({name:'Google Kullanıcısı',username:'googleuser',email:'google@gmail.com',initial:'G'});
+}
+
+function doRegister(){
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const username = document.getElementById('reg-username').value;
+  const pass = document.getElementById('reg-pass').value;
+  if(!name||!email||!username||!pass){showToast('Tüm alanları doldurun','⚠️');return;}
+  if(pass.length<8){showToast('Şifre en az 8 karakter olmalı','⚠️');return;}
+  loginSuccess({name,username,email,initial:name[0].toUpperCase()});
+}
+
+function loginSuccess(user){
+  currentUser = user;
+  // Update UI
+  document.getElementById('userAvatarBtn').textContent = user.initial;
+  document.getElementById('menuAvatar').textContent = user.initial;
+  document.getElementById('menuName').textContent = user.name;
+  document.getElementById('menuEmail').textContent = user.email;
+  document.getElementById('commentAvatar').textContent = user.initial;
+  document.getElementById('myChAvatar').textContent = user.initial;
+  document.getElementById('myChName').textContent = user.name;
+  document.getElementById('myChHandle').textContent = '@'+user.username;
+  document.getElementById('myChStats').textContent = `0 abone · ${Math.floor(Math.random()*20)} video`;
+  // (no auth screen)
+  buildHomeChips();
+  renderHomeGrid();
+  renderSubsList();
+  showToast(`Hoş geldin, ${user.name}! 👋`,'✅');
+}
+
+function doLogout(){
+  currentUser = null;
+  subscriptions = [];
+  likedVideos = [];
+  savedVideos = [];
+  watchHistory = [];
+  document.getElementById('screen-app').classList.remove('active');
+  const authEl = document.getElementById('screen-auth');
+  if(authEl) authEl.classList.add('active');
+  showToast('Çıkış yapıldı','👋');
+}
+
+function doLogout2(){
+  subscriptions = [];
+  likedVideos = [];
+  savedVideos = [];
+  watchHistory = [];
+  currentUser = {name:'Misafir Kullanıcı', username:'misafir', email:'misafir@viewtube.com', initial:'M'};
+  updateUserUI();
+  goHome();
+  showToast('Oturum sıfırlandı 👋','');
+}
+
+// ═══ NAVIGATION ═════════════════════════════════════════
+function goHome(){
+  closeMobileSidebar();
+  showOnlyPage('page-home');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nh = document.getElementById('nav-home');
+  if(nh) nh.classList.add('active');
+  // Reset mob nav
+  document.querySelectorAll('.mob-btn').forEach(b=>b.classList.remove('active'));
+  const mh = document.getElementById('mob-home');
+  if(mh) mh.classList.add('active');
+  // Reset chips if search was active
+  if(document.getElementById('homeChips')?.innerHTML.includes('Geri')){
+    buildHomeChips();
+    renderHomeGrid();
+  }
+}
+
+function goPage(page){
+  closeMobileSidebar();
+  showOnlyPage('page-'+page);
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+page);
+  if(navEl) navEl.classList.add('active');
+  if(page==='liked') renderLikedPage();
+  if(page==='history') renderHistoryPage();
+  if(page==='saved') renderSavedPage();
+  if(page==='subscriptions') renderSubsPage();
+  if(page==='my-channel') renderMyChannel();
+  if(page==='shorts') renderShorts();
+  if(page==='settings') initSettings();
+}
+
+function showOnlyPage(id){
+  document.querySelectorAll('#main-content > div').forEach(d=>{
+    d.style.display='none'; d.style.margin=''; d.style.padding='';
+  });
+  const el=document.getElementById(id);
+  if(!el){ showToast('Sayfa açılamadı','⚠️'); return; }
+  if(['page-watch','page-liked','page-history','page-saved'].includes(id)){
+    el.style.margin='-24px'; el.style.padding='0';
+  }
+  el.style.display='block';
+  window.scrollTo(0,0);
+}
+
+function toggleSidebar(){
+  const sidebar = document.getElementById('sidebar');
+  if(!sidebar) return;
+  const W = window.innerWidth;
+
+  if(W > 900){
+    // Desktop wide: collapse/expand
+    sidebarCollapsed = !sidebarCollapsed;
+    sidebar.classList.toggle('collapsed', sidebarCollapsed);
+    sidebar.style.display = '';
+  } else {
+    // Tablet / Mobile: overlay panel
+    const isVisible = sidebar.style.display === 'block';
+    if(isVisible){
+      closeMobileSidebar();
+    } else {
+      sidebar.style.display = 'block';
+      sidebar.style.position = 'fixed';
+      sidebar.style.top = '56px';
+      sidebar.style.left = '0';
+      sidebar.style.bottom = '0';
+      sidebar.style.width = '240px';
+      sidebar.style.zIndex = '400';
+      sidebar.style.overflowY = 'auto';
+      sidebar.style.background = 'var(--bg)';
+      sidebar.style.borderRight = '1px solid var(--border)';
+      sidebar.style.boxShadow = '4px 0 20px rgba(0,0,0,.5)';
+      // Backdrop
+      let bd = document.getElementById('sidebarBackdrop');
+      if(bd) bd.remove();
+      bd = document.createElement('div');
+      bd.id = 'sidebarBackdrop';
+      bd.style.cssText = 'position:fixed;inset:0;top:56px;background:rgba(0,0,0,.6);z-index:399;cursor:pointer';
+      bd.onclick = closeMobileSidebar;
+      document.body.appendChild(bd);
+    }
+  }
+}
+
+function closeMobileSidebar(){
+  const sidebar = document.getElementById('sidebar');
+  if(sidebar){
+    sidebar.style.display = '';
+    sidebar.style.position = '';
+    sidebar.style.top = '';
+    sidebar.style.left = '';
+    sidebar.style.bottom = '';
+    sidebar.style.width = '';
+    sidebar.style.zIndex = '';
+    sidebar.style.background = '';
+    sidebar.style.borderRight = '';
+    sidebar.style.boxShadow = '';
+  }
+  const bd = document.getElementById('sidebarBackdrop');
+  if(bd) bd.remove();
+}
+
+function toggleUserMenu(){
+  document.getElementById('userMenu').classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  const menu = document.getElementById('userMenu');
+  const btn = document.getElementById('userAvatarBtn');
+  if(menu.classList.contains('open')&&!menu.contains(e.target)&&e.target!==btn){
+    menu.classList.remove('open');
+  }
+});
+
+// ═══ HOME ════════════════════════════════════════════════
+function buildHomeChips(){
+  const container = document.getElementById('homeChips');
+  container.innerHTML = chips_data.map((c,i)=>`
+    <button class="chip${i===0?' active':''}" onclick="filterChip(this,'${c}')">${c}</button>`).join('');
+}
+
+function filterChip(btn,chip){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderHomeGrid(chip==='Hepsi'?null:chip);
+}
+
+function renderHomeGrid(filter=null){
+  const filtered = filter
+    ? videos.filter(v=>{
+        const ch = channels.find(c=>c.id===v.ch);
+        return v.title.toLowerCase().includes(filter.toLowerCase()) ||
+               (ch&&ch.name.toLowerCase().includes(filter.toLowerCase()));
+      })
+    : videos;
+  document.getElementById('homeGrid').innerHTML = filtered.map(v=>videoCardHTML(v)).join('');
+}
+
+function videoCardHTML(v){
+  const ch = channels.find(c=>c.id===v.ch);
+  const isLiked = likedVideos.some(l=>l.id===v.id);
+  return `<div class="video-card" onclick="watchVideo(${v.id})">
+    <div class="thumb-wrap">
+      <div class="thumb" style="background:${v.thumb_color||'#212121'}">${v.emoji}</div>
+      <div class="thumb-duration">${v.dur}</div>
+      ${v.progress>0?`<div class="thumb-progress"><div class="thumb-progress-fill" style="width:${v.progress}%"></div></div>`:''}
+      <div class="thumb-hover-btns">
+        <button class="thumb-hover-btn" onclick="event.stopPropagation();addToSaved(${v.id})" title="Kaydet">🔖</button>
+        <button class="thumb-hover-btn" onclick="event.stopPropagation();showToast('Kuyruğa eklendi','⏭')">⏭</button>
+      </div>
+    </div>
+    <div class="video-meta">
+      <div class="video-channel-avatar" style="background:${ch?.color||'#666'}" onclick="event.stopPropagation()">${ch?.avatar||'📺'}</div>
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-channel">${ch?.name||'Kanal'} ${ch?.verified?'<span class="verified">✓</span>':''}</div>
+        <div class="video-stats">${v.views} görüntülenme · ${v.time}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══ WATCH VIDEO ═════════════════════════════════════════
+function watchVideo(id){
+  const v = videos.find(x=>x.id===id);
+  if(!v) return;
+  currentVideo = v;
+  const ch = channels.find(c=>c.id===v.ch);
+  const isLiked = likedVideos.some(l=>l.id===v.id);
+  const isSaved = savedVideos.some(s=>s.id===v.id);
+  const isSub = subscriptions.some(s=>s.id===v.ch);
+  // Add to history
+  if(!watchHistory.some(h=>h.id===v.id)) watchHistory.unshift(v);
+
+  document.getElementById('playerEmoji').textContent = v.emoji;
+  document.getElementById('playerFill').style.width = v.progress+'%';
+  document.getElementById('watchTitle').textContent = v.title;
+  document.getElementById('commentsCount').textContent = `${Math.floor(Math.random()*5000+100)} Yorum`;
+
+  document.getElementById('watchActionsRow').innerHTML = `
+    <div class="action-btn-group">
+      <button class="action-btn" id="likeBtn-${v.id}" onclick="toggleLike(${v.id})">
+        ${isLiked?'👍':'👍'} <span id="like-count-${v.id}">${Math.floor(Math.random()*500+50)}K</span>
+      </button>
+      <div class="action-btn-divider"></div>
+      <button class="action-btn" onclick="toggleDislike(this)">👎</button>
+    </div>
+    <button class="action-btn" style="background:var(--surface2);border-radius:20px" onclick="showToast('Paylaşım linki kopyalandı','🔗')">📤 Paylaş</button>
+    <button class="action-btn" style="background:var(--surface2);border-radius:20px" id="saveBtn-${v.id}" onclick="addToSaved(${v.id})">${isSaved?'🔖 Kaydedildi':'🔖 Kaydet'}</button>
+    <button class="action-btn" style="background:var(--surface2);border-radius:20px" onclick="showToast('Şikayet gönderildi','⚑')">⋯ Daha Fazla</button>`;
+
+  document.getElementById('watchChannelRow').innerHTML = `
+    <div class="watch-ch-avatar" style="background:${ch?.color||'#666'}">${ch?.avatar||'📺'}</div>
+    <div class="watch-ch-info">
+      <div class="watch-ch-name">${ch?.name||'Kanal'} ${ch?.verified?'<span style="font-size:12px;color:var(--muted)">✓</span>':''}</div>
+      <div class="watch-ch-subs">${ch?.subs||'0'} abone</div>
+    </div>
+    <button class="subscribe-btn ${isSub?'subscribed':''}" id="subBtn-${v.ch}" onclick="toggleSubscribe(${v.ch})">${isSub?'✓ Abone Olundu':'Abone Ol'}</button>`;
+
+  document.getElementById('watchDesc').innerHTML = `
+    <div class="watch-desc-top">
+      <span class="watch-desc-stats">${v.views} görüntülenme</span>
+      <span class="watch-desc-date">${v.time}</span>
+    </div>
+    <div class="watch-desc-text">Bu video hakkında daha fazla bilgi için açıklamayı okuyun. #${ch?.name?.replace(' ','')||'video'} #viewtube #trending<br><br>📌 Zaman Damgaları:<br>0:00 Giriş<br>2:15 Ana Konu<br>8:30 Detaylar<br>10:00 Sonuç</div>`;
+
+  // Comments
+  document.getElementById('commentsList').innerHTML = comments_data.map(c=>`
+    <div class="comment">
+      <div class="comment-avatar" style="background:${c.color}">${c.avatar}</div>
+      <div class="comment-body">
+        <div class="comment-author">${c.user} <span class="comment-time">${c.time}</span></div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <button class="comment-action-btn" onclick="likeComment(this)">👍 ${c.likes}</button>
+          <button class="comment-action-btn" onclick="showToast('Yanıtla tıklandı','💬')">💬 Yanıtla</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  // Related videos
+  const related = videos.filter(x=>x.id!==v.id).slice(0,8);
+  document.getElementById('relatedVideos').innerHTML = related.map(r=>{
+    const rc = channels.find(c=>c.id===r.ch);
+    return `<div class="related-video" onclick="watchVideo(${r.id})">
+      <div class="related-thumb" style="background:${r.thumb_color||'#212121'}">
+        ${r.emoji}
+        <div class="related-duration">${r.dur}</div>
+      </div>
+      <div class="related-info">
+        <div class="related-title">${r.title}</div>
+        <div class="related-channel">${rc?.name||'Kanal'}</div>
+        <div class="related-stats">${r.views} · ${r.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  showOnlyPage('page-watch');
+  startPlayer();
+  window.scrollTo(0,0);
+}
+
+// ═══ PLAYER ══════════════════════════════════════════════
+function startPlayer(){
+  isPlaying=true;
+  document.getElementById('playPauseBtn').textContent='⏸';
+  document.getElementById('playerEmoji').classList.add('playing');
+  clearInterval(playerInterval);
+  playerInterval=setInterval(()=>{
+    if(isPlaying&&playerProgress<100){
+      playerProgress+=0.05;
+      document.getElementById('playerFill').style.width=playerProgress+'%';
+      const total=624,cur=total*playerProgress/100;
+      document.getElementById('playerTime').textContent=fmtTime(cur)+' / '+fmtTime(total);
+    }
+  },100);
+}
+
+function togglePlayerPlay(){
+  isPlaying=!isPlaying;
+  document.getElementById('playPauseBtn').textContent=isPlaying?'⏸':'▶';
+  document.getElementById('playerEmoji').classList.toggle('playing',isPlaying);
+}
+
+function seekPlayer(e){
+  const bar=e.currentTarget;
+  const rect=bar.getBoundingClientRect();
+  playerProgress=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+  document.getElementById('playerFill').style.width=playerProgress+'%';
+}
+
+function toggleMute(){showToast('Ses kapatıldı','🔇');}
+function toggleFullscreen(){
+  document.getElementById('videoPlayer').requestFullscreen?.();
+}
+
+function fmtTime(s){
+  const m=Math.floor(s/60),sec=Math.floor(s%60);
+  return m+':'+String(sec).padStart(2,'0');
+}
+
+// ═══ INTERACTIONS ════════════════════════════════════════
+function toggleLike(id){
+  const v=videos.find(x=>x.id===id);
+  const idx=likedVideos.findIndex(l=>l.id===id);
+  if(idx>=0){
+    likedVideos.splice(idx,1);
+    showToast('Beğeni kaldırıldı','');
+  } else {
+    likedVideos.unshift(v);
+    showToast('Beğenildi! 👍','');
+  }
+}
+
+function toggleDislike(btn){
+  showToast('Geri bildirim alındı','👎');
+}
+
+function addToSaved(id){
+  const v=videos.find(x=>x.id===id);
+  if(!v) return;
+  if(!savedVideos.some(s=>s.id===id)){
+    savedVideos.unshift(v);
+    showToast('Kaydedildi 🔖','');
+  } else {
+    showToast('Zaten kaydedilmiş','🔖');
+  }
+}
+
+function toggleSubscribe(chId){
+  const ch=channels.find(c=>c.id===chId);
+  const idx=subscriptions.findIndex(s=>s.id===chId);
+  const btn=document.getElementById('subBtn-'+chId);
+  if(idx>=0){
+    subscriptions.splice(idx,1);
+    if(btn){btn.textContent='Abone Ol';btn.className='subscribe-btn';}
+    showToast(`${ch?.name} aboneliği iptal edildi`,'');
+  } else {
+    subscriptions.unshift(ch);
+    if(btn){btn.textContent='✓ Abone Olundu';btn.className='subscribe-btn subscribed';}
+    showToast(`${ch?.name} kanalına abone olundu! 🔔`,'');
+  }
+  renderSubsList();
+}
+
+function likeComment(btn){
+  const parts=btn.textContent.trim().split(' ');
+  const count=parseInt(parts[1])+1;
+  btn.textContent=`👍 ${count}`;
+  showToast('Yorum beğenildi','');
+}
+
+// ═══ SIDEBAR SUBS ════════════════════════════════════════
+function renderSubsList(){
+  const list=document.getElementById('sub-list');
+  if(!subscriptions.length){list.innerHTML='';return;}
+  list.innerHTML=subscriptions.slice(0,8).map(ch=>`
+    <div class="sub-channel" onclick="showToast('${ch.name} kanalı açıldı','📺')">
+      <div class="sub-avatar" style="background:${ch.color}">${ch.avatar}</div>
+      <div class="sub-info">
+        <div class="sub-name">${ch.name}</div>
+      </div>
+      <div class="sub-notif" style="background:rgba(255,255,255,.2)"></div>
+    </div>`).join('');
+}
+
+// ═══ LIKED / HISTORY / SAVED ═════════════════════════════
+function playlistItemHTML(v, i, listType){
+  const ch=channels.find(c=>c.id===v.ch);
+  return `<div class="playlist-item" onclick="watchVideo(${v.id})">
+    <div class="playlist-num">${i+1}</div>
+    <div class="playlist-thumb" style="background:${v.thumb_color||'#212121'}">${v.emoji}<div class="playlist-dur">${v.dur}</div></div>
+    <div class="playlist-info">
+      <div class="playlist-title">${v.title}</div>
+      <div class="playlist-channel">${ch?.name||'Kanal'} · ${v.views} görüntülenme</div>
+    </div>
+    <button class="playlist-remove" onclick="event.stopPropagation();removeFromList('${listType}',${v.id})" title="Kaldır">✕</button>
+  </div>`;
+}
+
+function renderLikedPage(){
+  const el=document.getElementById('liked-list');
+  document.getElementById('liked-count-sub').textContent=likedVideos.length+' video';
+  if(!likedVideos.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">👍</div><div class="empty-title">Henüz beğenilen video yok</div><div class="empty-sub">Beğendiğin videoları buradan takip edebilirsin.</div><button class="subscribe-btn" onclick="goHome()" style="margin:0 auto;display:block">Videolara Göz At</button></div>`;
+    return;
+  }
+  el.innerHTML=likedVideos.map((v,i)=>playlistItemHTML(v,i,'liked')).join('');
+}
+
+function renderHistoryPage(){
+  const el=document.getElementById('history-list');
+  document.getElementById('history-count-sub').textContent=watchHistory.length+' video';
+  if(!watchHistory.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🕐</div><div class="empty-title">İzleme geçmişin boş</div><div class="empty-sub">İzlediğin videolar burada görüntülenir.</div></div>`;
+    return;
+  }
+  el.innerHTML=watchHistory.map((v,i)=>playlistItemHTML(v,i,'history')).join('');
+}
+
+function renderSavedPage(){
+  const el=document.getElementById('saved-list');
+  document.getElementById('saved-count-sub').textContent=savedVideos.length+' video';
+  if(!savedVideos.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔖</div><div class="empty-title">Kaydedilen video yok</div><div class="empty-sub">Video kartlarında 🔖 butonuna tıklayarak video kaydedebilirsin.</div></div>`;
+    return;
+  }
+  el.innerHTML=savedVideos.map((v,i)=>playlistItemHTML(v,i,'saved')).join('');
+}
+
+function removeFromList(type,id){
+  if(type==='liked') likedVideos=likedVideos.filter(v=>v.id!==id);
+  if(type==='history') watchHistory=watchHistory.filter(v=>v.id!==id);
+  if(type==='saved') savedVideos=savedVideos.filter(v=>v.id!==id);
+  if(type==='liked') renderLikedPage();
+  if(type==='history') renderHistoryPage();
+  if(type==='saved') renderSavedPage();
+  showToast('Listeden kaldırıldı','🗑️');
+}
+
+function renderSubsPage(){
+  const container = document.getElementById('subs-grid');
+  if(!subscriptions.length){
+    container.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">📺</div>
+      <div class="empty-title">Henüz abone olmadın</div>
+      <div class="empty-sub">Kanallara abone olarak yeni videolardan haberdar ol.</div>
+      <button class="subscribe-btn" onclick="goHome()" style="margin:0 auto;display:block">Kanal Keşfet</button>
+    </div>`;
+    return;
+  }
+  // Show channel cards only
+  container.style.gridTemplateColumns = 'repeat(auto-fill,minmax(200px,1fr))';
+  container.innerHTML = subscriptions.map(ch=>{
+    const chVideos = videos.filter(v=>v.ch===ch.id);
+    const latestVideo = chVideos[0];
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''" onclick="showToast('${ch.name} kanalı açıldı','📺')">
+      <div style="height:90px;background:linear-gradient(135deg,${ch.color}33,${ch.color}11);display:flex;align-items:center;justify-content:center;font-size:40px">${ch.avatar}</div>
+      <div style="padding:14px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div style="width:44px;height:44px;border-radius:50%;background:${ch.color};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${ch.avatar}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ch.name} ${ch.verified?'<span style="font-size:12px;color:var(--muted)">✓</span>':''}</div>
+            <div style="font-size:12px;color:var(--muted)">${ch.subs} abone</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${chVideos.length} video</div>
+        ${latestVideo?`<div style="font-size:12px;color:var(--muted);margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${latestVideo.title}</div>`:''}
+        <div style="display:flex;gap:6px">
+          <button onclick="event.stopPropagation();toggleSubscribe(${ch.id})" style="flex:1;padding:7px;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:20px;color:var(--text);font-size:12px;font-weight:600;cursor:pointer">✓ Abone</button>
+          <button onclick="event.stopPropagation();showToast('Bildirimler açık 🔔','')" style="width:34px;height:34px;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:50%;color:var(--text);font-size:14px;cursor:pointer">🔔</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMyChannel(){
+  const grid=document.getElementById('my-channel-grid');
+  grid.innerHTML=videos.slice(0,6).map(v=>videoCardHTML(v)).join('');
+}
+
+function renderShorts(filter='all'){
+  const grid = document.getElementById('shorts-grid');
+  if(!grid) return;
+  let list = [...videos];
+  if(filter==='trending') list.sort((a,b)=>parseInt(b.views)-parseInt(a.views));
+  else if(filter==='new') list.reverse();
+  grid.innerHTML = list.map(v=>{
+    const ch = channels.find(c=>c.id===v.ch);
+    return `<div style="position:relative;aspect-ratio:9/16;background:#000;cursor:pointer;overflow:hidden;border-radius:2px" onclick="openShort(${v.id})" onmouseover="this.querySelector('.shorts-overlay').style.opacity='1'" onmouseout="this.querySelector('.shorts-overlay').style.opacity='0'">
+      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(40px,6vw,72px);background:linear-gradient(180deg,${v.thumb_color||'#212121'},#000)">${v.emoji}</div>
+      <div class="shorts-overlay" style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,transparent 50%);opacity:0;transition:opacity .2s;padding:12px;display:flex;flex-direction:column;justify-content:flex-end">
+        <div style="font-size:12px;font-weight:600;line-height:1.3;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${v.title}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.7)">${ch?.name||''}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5)">${v.views} · ${v.time}</div>
+      </div>
+      <div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);border-radius:4px;padding:2px 6px;font-size:10px;font-weight:700">${v.dur}</div>
+      <div style="position:absolute;bottom:8px;right:8px;display:flex;flex-direction:column;gap:8px;align-items:center">
+        <button onclick="event.stopPropagation();shortLike(this)" style="background:rgba(0,0,0,.6);border:none;border-radius:50%;width:32px;height:32px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">❤️</button>
+        <button onclick="event.stopPropagation();showToast('Yorum yapıldı','💬')" style="background:rgba(0,0,0,.6);border:none;border-radius:50%;width:32px;height:32px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">💬</button>
+        <button onclick="event.stopPropagation();showToast('Paylaşıldı 🔗','')" style="background:rgba(0,0,0,.6);border:none;border-radius:50%;width:32px;height:32px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">📤</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterShorts(filter, btn){
+  document.querySelectorAll('.shorts-filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderShorts(filter);
+}
+
+function openShort(id){
+  const v = videos.find(x=>x.id===id);
+  if(!v) return;
+  const ch = channels.find(c=>c.id===v.ch);
+  // Open short in a modal player
+  let modal = document.getElementById('short-modal');
+  if(!modal){
+    modal = document.createElement('div');
+    modal.id = 'short-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:600;display:flex;align-items:center;justify-content:center';
+    modal.innerHTML = `
+      <div style="position:relative;width:min(360px,90vw);aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+        <div id="short-emoji" style="font-size:100px;opacity:.7"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9) 0%,transparent 60%)"></div>
+        <button onclick="document.getElementById('short-modal').remove()" style="position:absolute;top:12px;right:12px;width:36px;height:36px;background:rgba(255,255,255,.15);border:none;border-radius:50%;color:#fff;font-size:18px;cursor:pointer">✕</button>
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div id="short-ch-av" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff"></div>
+            <div id="short-ch-name" style="font-size:13px;font-weight:600;flex:1"></div>
+            <button onclick="event.stopPropagation();toggleSubscribe(${v.ch});this.textContent=this.textContent==='Takip Et'?'Takiptesin':'Takip Et'" style="padding:6px 14px;background:transparent;border:1.5px solid #fff;border-radius:20px;color:#fff;font-size:12px;font-weight:600;cursor:pointer">Takip Et</button>
+          </div>
+          <div id="short-title" style="font-size:13px;line-height:1.5;color:rgba(255,255,255,.9);margin-bottom:12px"></div>
+          <div style="width:100%;height:3px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden">
+            <div style="height:100%;background:#fff;border-radius:2px;width:0;animation:shortProgress 8s linear forwards" id="short-prog"></div>
+          </div>
+        </div>
+        <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:16px;align-items:center">
+          <button onclick="shortLike(this)" style="background:none;border:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px"><span style="font-size:28px">❤️</span>${Math.floor(Math.random()*50+5)}B</button>
+          <button onclick="showToast('Yorumlar açıldı','💬')" style="background:none;border:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px"><span style="font-size:28px">💬</span>${Math.floor(Math.random()*500+50)}</button>
+          <button onclick="showToast('Paylaşıldı 🔗','')" style="background:none;border:none;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px"><span style="font-size:28px">📤</span>Paylaş</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    // Add keyframe for progress
+    if(!document.getElementById('short-style')){
+      const s=document.createElement('style');
+      s.id='short-style';
+      s.textContent='@keyframes shortProgress{from{width:0}to{width:100%}}';
+      document.head.appendChild(s);
+    }
+  }
+  document.getElementById('short-emoji').textContent = v.emoji;
+  document.getElementById('short-ch-av').textContent = ch?.avatar||'📺';
+  document.getElementById('short-ch-av').style.background = ch?.color||'#666';
+  document.getElementById('short-ch-name').textContent = ch?.name||'';
+  document.getElementById('short-title').textContent = v.title;
+  // Reset progress animation
+  const prog = document.getElementById('short-prog');
+  if(prog){ prog.style.animation='none'; prog.offsetHeight; prog.style.animation='shortProgress 8s linear forwards'; }
+  modal.style.display='flex';
+  modal.onclick = e=>{ if(e.target===modal) modal.remove(); };
+}
+
+function shortLike(btn){
+  const hearts = ['❤️','🧡','💛','💚','💙'];
+  btn.querySelector('span').textContent = hearts[Math.floor(Math.random()*hearts.length)];
+  showToast('Beğenildi!','❤️');
+}
+
+// ═══ COMMENT ═════════════════════════════════════════════
+document.addEventListener('click',e=>{
+  const inp=document.getElementById('commentInput');
+  const btns=document.getElementById('commentBtns');
+  if(inp&&e.target===inp){btns.style.display='flex';}
+});
+
+function cancelComment(){
+  document.getElementById('commentInput').value='';
+  document.getElementById('commentBtns').style.display='none';
+}
+
+function postComment(){
+  const inp=document.getElementById('commentInput');
+  const text=inp.value.trim();
+  if(!text) return;
+  const newComment=`<div class="comment">
+    <div class="comment-avatar" style="background:linear-gradient(135deg,#3ea6ff,#1a7fd4)">${currentUser?.initial||'K'}</div>
+    <div class="comment-body">
+      <div class="comment-author">${currentUser?.name||'Sen'} <span class="comment-time">Şimdi</span></div>
+      <div class="comment-text">${text}</div>
+      <div class="comment-actions">
+        <button class="comment-action-btn" onclick="likeComment(this)">👍 0</button>
+        <button class="comment-action-btn">💬 Yanıtla</button>
+      </div>
+    </div>
+  </div>`;
+  const list=document.getElementById('commentsList');
+  list.insertAdjacentHTML('afterbegin',newComment);
+  cancelComment();
+  showToast('Yorum yayınlandı ✓','✅');
+}
+
+// ═══ SEARCH ══════════════════════════════════════════════
+function doSearch(){
+  const inp = document.getElementById('searchInput');
+  const q = inp.value.trim();
+  if(!q){showToast('Arama terimi girin','🔍');return;}
+  const results=videos.filter(v=>{
+    const ch=channels.find(c=>c.id===v.ch);
+    return v.title.toLowerCase().includes(q.toLowerCase())||
+           (ch&&ch.name.toLowerCase().includes(q.toLowerCase()));
+  });
+  document.getElementById('homeGrid').innerHTML = results.length
+    ? results.map(v=>videoCardHTML(v)).join('')
+    : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🔍</div><div class="empty-title">"${q}" için sonuç yok</div></div>`;
+  // Show results count chip row
+  document.getElementById('homeChips').innerHTML =
+    `<button class="chip active" onclick="buildHomeChips();renderHomeGrid();this.parentElement.innerHTML=''">← Geri</button>
+     <span style="padding:6px 12px;font-size:13px;color:var(--muted)">"${q}" — ${results.length} sonuç</span>`;
+  showOnlyPage('page-home');
+  // Clear input and blur to close keyboard
+  inp.value = '';
+  inp.blur();
+  // Also close mobile search if open
+  const mobSearch = document.getElementById('mobSearch');
+  if(mobSearch) mobSearch.classList.remove('open');
+  const mobInp = document.getElementById('mobSearchInput');
+  if(mobInp){ mobInp.value=''; mobInp.blur(); }
+}
+
+function expandDesc(el){
+  const text=el.querySelector('.watch-desc-text');
+  if(text) text.style.webkitLineClamp='unset';
+}
+
+// ═══ MODALS ══════════════════════════════════════════════
+function openUploadModal(){document.getElementById('uploadModal').classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ═══ TOAST ═══════════════════════════════════════════════
+function showToast(msg,icon=''){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className='toast';
+  t.innerHTML=`${icon?`<span>${icon}</span>`:''}${msg}`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(10px)';t.style.transition='all .25s';setTimeout(()=>t.remove(),250)},2500);
+}
+
+// ═══ KEYBOARD ════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));
+  if(e.key===' '&&document.getElementById('page-watch').style.display!=='none'){
+    e.preventDefault(); togglePlayerPlay();
+  }
+});
+
+// ─── SETTINGS JS ───
+function initSettings(){
+  document.querySelectorAll('.sc').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.snav').forEach(b=>b.classList.remove('active'));
+  const fc=document.getElementById('sc-account');
+  const fb=document.getElementById('snav-account');
+  if(fc) fc.classList.add('active');
+  if(fb) fb.classList.add('active');
+  if(!currentUser) return;
+  const n=document.getElementById('sf-name');
+  const e=document.getElementById('sf-email');
+  const u=document.getElementById('sf-user');
+  if(n&&!n.value) n.value=currentUser.name;
+  if(e&&!e.value) e.value=currentUser.email;
+  if(u&&!u.value) u.value='@'+currentUser.username;
+  const av=document.getElementById('s-av');
+  const sn=document.getElementById('s-name');
+  const se2=document.getElementById('s-email');
+  const sh=document.getElementById('s-handle');
+  if(av) av.textContent=currentUser.initial;
+  if(sn) sn.textContent=currentUser.name;
+  if(se2) se2.textContent=currentUser.email;
+  if(sh) sh.textContent='@'+currentUser.username;
+}
+
+function switchStab(tab, btn){
+  document.querySelectorAll('.sc').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.snav').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('sc-'+tab);
+  if(el) el.classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+function saveSettings(){
+  const n=document.getElementById('sf-name')?.value;
+  const e=document.getElementById('sf-email')?.value;
+  if(n && currentUser){ 
+    currentUser.name=n;
+    const sn=document.getElementById('s-name');
+    const mn=document.getElementById('menuName');
+    if(sn) sn.textContent=n;
+    if(mn) mn.textContent=n;
+  }
+  if(e && currentUser){
+    currentUser.email=e;
+    const se=document.getElementById('s-email');
+    const me=document.getElementById('menuEmail');
+    if(se) se.textContent=e;
+    if(me) me.textContent=e;
+  }
+  showToast('Hesap bilgileri kaydedildi ✓','✅');
+}
+
+function toggleDark(el){
+  el.classList.toggle('on');
+  if(!el.classList.contains('on')){
+    document.documentElement.style.setProperty('--bg','#ffffff');
+    document.documentElement.style.setProperty('--surface','#f8f8f8');
+    document.documentElement.style.setProperty('--surface2','#f0f0f0');
+    document.documentElement.style.setProperty('--border','#e0e0e0');
+    document.documentElement.style.setProperty('--text','#0f0f0f');
+    document.documentElement.style.setProperty('--muted','#606060');
+    showToast('Açık tema','☀️');
+  } else {
+    document.documentElement.style.setProperty('--bg','#0f0f0f');
+    document.documentElement.style.setProperty('--surface','#212121');
+    document.documentElement.style.setProperty('--surface2','#272727');
+    document.documentElement.style.setProperty('--border','#3f3f3f');
+    document.documentElement.style.setProperty('--text','#f1f1f1');
+    document.documentElement.style.setProperty('--muted','#aaaaaa');
+    showToast('Koyu tema','🌙');
+  }
+}
+
+function setAccent(c, el){
+  document.documentElement.style.setProperty('--accent', c);
+  document.querySelectorAll('.col-dot').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+  showToast('Renk değiştirildi','🎨');
+}
+
+// ─── MOBILE ───
+function toggleMobSearch(){
+  const el=document.getElementById('mobSearch');
+  el.classList.toggle('open');
+  if(el.classList.contains('open')) document.getElementById('mobSearchInput').focus();
+}
+function doMobSearch(){
+  const q=document.getElementById('mobSearchInput')?.value?.trim();
+  if(q){ document.getElementById('searchInput').value=q; doSearch(); document.getElementById('mobSearch').classList.remove('open'); }
+}
+function setMobActive(page){
+  document.querySelectorAll('.mob-btn').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('mob-'+page);
+  if(el) el.classList.add('active');
+}
+
+
+// ─── AUTO INIT (no login required) ───
+document.addEventListener('DOMContentLoaded', function(){
+  currentUser = {name:'Misafir Kullanıcı', username:'misafir', email:'misafir@viewtube.com', initial:'M'};
+  updateUserUI();
+  buildHomeChips();
+  renderHomeGrid();
+  renderSubsList();
+});
+
+function updateUserUI(){
+  if(!currentUser) return;
+  const els = {
+    'userAvatarBtn': currentUser.initial,
+    'menuAvatar': currentUser.initial,
+    'commentAvatar': currentUser.initial,
+    'myChAvatar': currentUser.initial,
+  };
+  Object.entries(els).forEach(([id,val])=>{ const el=document.getElementById(id); if(el) el.textContent=val; });
+  const mn=document.getElementById('menuName'); if(mn) mn.textContent=currentUser.name;
+  const me=document.getElementById('menuEmail'); if(me) me.textContent=currentUser.email;
+  const cn=document.getElementById('myChName'); if(cn) cn.textContent=currentUser.name;
+  const ch=document.getElementById('myChHandle'); if(ch) ch.textContent='@'+currentUser.username;
+  const cs=document.getElementById('myChStats'); if(cs) cs.textContent='0 abone · 0 video';
+}
+
+// ─── CHANNEL TABS ───
+const communityPostsData = [
+  {avatar:'🎬',name:'Kanalım',time:'2 saat önce',text:'Yeni video yakında geliyor! Heyecanlı bir içerik hazırlıyorum 🎉',likes:124,comments:18},
+  {avatar:'🎬',name:'Kanalım',time:'1 gün önce',text:'Bu hafta 3 yeni video yüklüyorum. Hangi konuyu görmek istersiniz? 👇',likes:89,comments:34},
+  {avatar:'🎬',name:'Kanalım',time:'3 gün önce',text:'1000 aboneye ulaştık! Herkese çok teşekkürler ❤️',likes:312,comments:56},
+];
+
+function switchChannelTab(tab, btn){
+  ['home','videos','community'].forEach(t=>{
+    const el = document.getElementById('ch-'+t);
+    if(el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.channel-tab').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById('ch-'+tab);
+  if(el) el.style.display = 'block';
+  if(btn) btn.classList.add('active');
+  if(tab==='videos') renderChannelVideos();
+  if(tab==='community') renderCommunityPosts();
+}
+
+function renderChannelVideos(){
+  const grid = document.getElementById('ch-videos-grid');
+  if(!grid) return;
+  grid.innerHTML = videos.map(v=>videoCardHTML(v)).join('');
+}
+
+function sortChannelVideos(by){
+  const grid = document.getElementById('ch-videos-grid');
+  if(!grid) return;
+  let sorted = [...videos];
+  if(by==='popular') sorted.sort((a,b)=>parseInt(b.views)-parseInt(a.views));
+  else if(by==='old') sorted.reverse();
+  grid.innerHTML = sorted.map(v=>videoCardHTML(v)).join('');
+  showToast('Sıralama: '+by,'↕️');
+}
+
+function renderCommunityPosts(){
+  const container = document.getElementById('community-posts');
+  if(!container || container.children.length > 0) return;
+  container.innerHTML = communityPostsData.map(p=>`
+    <div style="background:#212121;border:1px solid #3f3f3f;border-radius:12px;padding:16px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);display:flex;align-items:center;justify-content:center;font-size:16px">${p.avatar}</div>
+        <div>
+          <div style="font-size:14px;font-weight:600">${p.name}</div>
+          <div style="font-size:12px;color:#aaa">${p.time}</div>
+        </div>
+      </div>
+      <div style="font-size:14px;line-height:1.6;margin-bottom:14px;color:rgba(241,241,241,.9)">${p.text}</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button onclick="likePost(this,${p.likes})" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:none;border-radius:20px;padding:7px 14px;color:#f1f1f1;font-size:13px;cursor:pointer">👍 ${p.likes}</button>
+        <button onclick="showToast('Yorum yapıldı','💬')" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:none;border-radius:20px;padding:7px 14px;color:#f1f1f1;font-size:13px;cursor:pointer">💬 ${p.comments}</button>
+        <button onclick="showToast('Paylaşıldı 🔗','')" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:none;border-radius:20px;padding:7px 14px;color:#f1f1f1;font-size:13px;cursor:pointer">📤</button>
+      </div>
+    </div>`).join('');
+  // Update community avatar
+  const ca = document.getElementById('comm-avatar');
+  if(ca && currentUser) ca.textContent = currentUser.initial;
+}
+
+function likePost(btn, baseLikes){
+  const liked = btn.dataset.liked;
+  if(liked){
+    btn.textContent = '👍 ' + baseLikes;
+    delete btn.dataset.liked;
+  } else {
+    btn.textContent = '👍 ' + (baseLikes+1);
+    btn.dataset.liked = '1';
+  }
+}
+
+function postCommunity(){
+  const inp = document.getElementById('comm-input');
+  const text = inp?.value?.trim();
+  if(!text){ showToast('Bir şeyler yaz','⚠️'); return; }
+  const container = document.getElementById('community-posts');
+  const newPost = document.createElement('div');
+  newPost.style.cssText = 'background:#212121;border:1px solid #3f3f3f;border-radius:12px;padding:16px;margin-bottom:12px';
+  newPost.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3ea6ff,#1a7fd4);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff">${currentUser?.initial||'M'}</div>
+      <div>
+        <div style="font-size:14px;font-weight:600">${currentUser?.name||'Sen'}</div>
+        <div style="font-size:12px;color:#aaa">Şimdi</div>
+      </div>
+    </div>
+    <div style="font-size:14px;line-height:1.6;margin-bottom:14px;color:rgba(241,241,241,.9)">${text}</div>
+    <div style="display:flex;gap:12px">
+      <button onclick="likePost(this,0)" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:none;border-radius:20px;padding:7px 14px;color:#f1f1f1;font-size:13px;cursor:pointer">👍 0</button>
+      <button onclick="showToast('Yorum yapıldı','💬')" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:none;border-radius:20px;padding:7px 14px;color:#f1f1f1;font-size:13px;cursor:pointer">💬 0</button>
+    </div>`;
+  container.insertBefore(newPost, container.firstChild);
+  inp.value = '';
+  showToast('Paylaşım yapıldı ✓','✅');
+}
+
+
+// ─── BILLING ───
+let savedCardsList = [];
+
+function toggleCardForm(){
+  const form = document.getElementById('card-form');
+  const icon = document.getElementById('card-form-toggle-icon');
+  if(!form) return;
+  const isOpen = form.style.display !== 'none';
+  form.style.display = isOpen ? 'none' : 'block';
+  if(icon) icon.textContent = isOpen ? '+' : '−';
+}
+
+function formatCardNum(inp){
+  let v = inp.value.replace(/\D/g,'').substring(0,16);
+  inp.value = v.replace(/(\d{4})/g,'$1 ').trim();
+  // Detect card brand
+  const brand = document.getElementById('card-brand');
+  if(brand){
+    if(v.startsWith('4')) brand.textContent='💳';
+    else if(v.startsWith('5')) brand.textContent='💳';
+    else if(v.startsWith('34')||v.startsWith('37')) brand.textContent='💳';
+    else brand.textContent='💳';
+  }
+}
+
+function formatExpiry(inp){
+  let v = inp.value.replace(/\D/g,'').substring(0,4);
+  if(v.length>2) v = v.substring(0,2)+'/'+v.substring(2);
+  inp.value = v;
+}
+
+function saveCard(){
+  const name = document.getElementById('card-name')?.value?.trim();
+  const num = document.getElementById('card-num')?.value?.trim();
+  const exp = document.getElementById('card-exp')?.value?.trim();
+  const cvv = document.getElementById('card-cvv')?.value?.trim();
+  if(!name||!num||!exp||!cvv){ showToast('Tüm alanları doldurun','⚠️'); return; }
+  if(num.replace(/\s/g,'').length < 16){ showToast('Geçersiz kart numarası','⚠️'); return; }
+  if(!exp.includes('/')){ showToast('Geçersiz son kullanma tarihi','⚠️'); return; }
+  if(cvv.length < 3){ showToast('Geçersiz CVV','⚠️'); return; }
+  const masked = '**** **** **** '+num.slice(-4);
+  savedCardsList.push({name, masked, exp});
+  renderSavedCards();
+  toggleCardForm();
+  // Clear form
+  ['card-name','card-num','card-exp','card-cvv'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  showToast('Kart başarıyla eklendi ✓','💳');
+}
+
+function renderSavedCards(){
+  const container = document.getElementById('saved-cards');
+  const noMsg = document.getElementById('no-card-msg');
+  if(!container) return;
+  if(savedCardsList.length === 0){
+    if(noMsg) noMsg.style.display='block';
+    container.innerHTML='';
+    return;
+  }
+  if(noMsg) noMsg.style.display='none';
+  container.innerHTML = savedCardsList.map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+      <span style="font-size:28px">💳</span>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600">${c.masked}</div>
+        <div style="font-size:12px;color:#aaa">${c.name} · ${c.exp}</div>
+      </div>
+      <button onclick="removeCard(${i})" style="background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.3);color:#ff6b6b;border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer">Kaldır</button>
+    </div>`).join('');
+}
+
+function removeCard(i){
+  savedCardsList.splice(i,1);
+  renderSavedCards();
+  showToast('Kart kaldırıldı','🗑️');
+}
+
+function selectPlan(el, plan){
+  document.querySelectorAll('.plan-selected').forEach(p=>{ p.style.borderWidth='1px'; p.style.borderColor='rgba(62,166,255,.3)'; p.style.background='rgba(255,255,255,.05)'; });
+  el.style.borderWidth='2px';
+  el.style.borderColor='#3ea6ff';
+  el.style.background='rgba(62,166,255,.15)';
+  showToast(plan==='yearly'?'Yıllık plan seçildi':'Aylık plan seçildi','⭐');
+}
+
+</script>
+
+<!-- MOBILE NAV -->
+<nav class="mob-nav" id="mobNav">
+  <button class="mob-btn active" id="mob-home" onclick="goHome();setMobActive('home')">
+    <span>🏠</span>Ana Sayfa
+  </button>
+  <button class="mob-btn" id="mob-shorts" onclick="goPage('shorts');setMobActive('shorts')">
+    <span>📱</span>Shorts
+  </button>
+  <button class="mob-btn" id="mob-subscriptions" onclick="goPage('subscriptions');setMobActive('subscriptions')">
+    <span>📺</span>Abonelikler
+  </button>
+  <button class="mob-btn" id="mob-liked" onclick="goPage('liked');setMobActive('liked')">
+    <span>👍</span>Beğeniler
+  </button>
+
+</nav>
+
+<!-- MOBILE SEARCH -->
+<div class="mob-search-wrap" id="mobSearch">
+  <input id="mobSearchInput" class="form-input" placeholder="Video ara..." style="flex:1;background:#212121;border-color:#3f3f3f" onkeydown="if(event.key==='Enter')doMobSearch()">
